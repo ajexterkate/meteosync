@@ -1,0 +1,27 @@
+name: Ophalen
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Rundatums (YYYY-MM-DD, spatie ertussen) – leeg = vandaag + inhalen"
+        required: false
+permissions:
+  contents: write
+concurrency: { group: data, cancel-in-progress: false }
+jobs:
+  ophalen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Ophalen
+        run: python scripts/fetch.py ${{ github.event.inputs.runs && format('--runs {0}', github.event.inputs.runs) || '' }}
+      - name: Opslaan
+        run: |
+          git config user.name "meteosync-bot"
+          git config user.email "meteosync-bot@users.noreply.github.com"
+          git add data/
+          git commit -m "Data $(date -u +%F\ %H:%M)" || echo "geen wijziging"
+          git pull --rebase -q && git push
