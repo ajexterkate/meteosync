@@ -1,29 +1,42 @@
-# MeteoSync – overdracht naar bouwfase
+# MeteoSync – overdracht
 
-## Status (7 dec 2026)
-Fase 1 (sparren) en fase 2 (ontwerppoort, 3 schetsrondes, beide boards) zijn afgerond. Alle besluiten staan in `meteosync-ontwerpbesluiten.md` (bijgevoegd). Volgende stap: fase 3 (plan) en fase 4 (bouwen) volgens skill `artefact-bouwmethode`.
+## Status (7 dec 2026, eind dag 1 bouwen)
+Ontwerp goedgekeurd (fase 1–2). Bouwen volgens skill `artefact-bouwmethode`, fase 3–4. Alle besluiten: `meteosync-ontwerpbesluiten.md` (ook in repo `docs/ontwerpbesluiten.md`).
 
-## Wat al getest is
-- KNMI daggegevens (`www.daggegevens.knmi.nl/klimatologie/daggegevens`, stns=290) werkt zonder sleutel.
-- Open-Meteo vanuit Claude's cloud: "Daily API request limit exceeded" (gedeelde IP) → daarom GitHub Actions.
-- `archive-api.open-meteo.com` is niet toegestaan in Claude's cloud (niet nodig: GitHub haalt op).
-- Previous Runs API rekent vanaf het geldigheidstijdstip, niet vanaf de run → NIET gebruiken voor scoring. Single Runs API (`&run=YYYY-MM-DDT00:00`) wel: meeste modellen vanaf 2 apr 2026, ECMWF IFS HRES vanaf mrt 2024. GraphCast staat niet in de archieven.
+## Omgeving
+- Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
+- Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
+- GitHub-login van de gebruiker zit in de ingebouwde browser van de Claude-app.
+- KNMI is bereikbaar vanuit Claude's cloud; Open-Meteo niet (alleen via GitHub Actions).
 
-## Bouwplan v1 (taken met controlepunt)
-1. **API-test per model** (in GitHub Actions, eerste run): beschikbaarheid live + Single Runs + horizon per model; besluit GraphCast. → *Controle: tabel model × beschikbaar × horizon × archief vanaf.*
-2. **Repo opzetten** `meteosync` (openbaar) op GitHub-account gebruiker; Pages aanzetten. → *Controle: lege pagina bereikbaar op telefoon.*
-3. **Ophaalscript** (Python): voorspellingen 10 modellen (00 UTC-run, dag- en uurwaarden 00–24 UTC, m/s), KNMI dag + uur (voorlopig/definitief met tijdstempel); opslag per maandbestand, alleen toevoegen. → *Controle: één dag data correct, eenheden nagerekend tegen KNMI.*
-4. **Workflow** 10:00 + 15:00 UTC, inhalen gemiste runs uit archief. → *Controle: twee geplande runs geslaagd.*
-5. **Inhaalslag** vanaf beschikbare archiefdatum (in porties, rate limit). → *Controle: aantal dagen per model.*
-6. **Scoreberekening**: MAE/richting/% binnen marge/nat-droog, gemeenschappelijke dagen, n, ensemble-samenstelling, omstandigheden, nachtelijke herberekening 30 dagen → `scores.json`. → *Controle: steekproef handmatig nagerekend.*
-7. **Webapp** (HTML/CSS/JS, geen framework) in huisstijl (tokens + `bundle.css` uit design system; Roboto lokaal meeleveren): 3 schermen, onderbalk, staten (leeg, weinig data, fout, n.b.), app-icoon + manifest (op startscherm). → *Controle: telefoon, 44 px tikvlakken, geen console-fouten.*
-8. **Design system bijwerken**: modelkleuren toevoegen aan `grafieken.md` (na akkoord al gegeven). → *Controle: nieuwe versie gepubliceerd.*
-9. **Fase 5-controle** en oplevering "v1.0".
+## Bouwplan v1 – stand
+| # | Taak | Stand |
+|---|---|---|
+| 1 | API-test per model | ✅ `results/api-test.md`. GraphCast vervalt → 9 modellen + gemiddelde |
+| 2 | Repo + Pages | ✅ op telefoon gecontroleerd |
+| 3 | Ophaalscript `scripts/fetch.py` | ✅ eenheden nagerekend tegen KNMI |
+| 4 | Workflow `ophalen.yml` 10:00 + 15:00 UTC, inhalen laatste 7 dagen | ⏳ controleren: 2 geplande runs op 8 dec geslaagd? |
+| 5 | Inhaalslag `inhaalslag.yml` (elk uur 20 rundagen, vanaf 2 apr) | ⏳ loopt; klaar ±8 dec ochtend. Daarna: aantal dagen per model tellen en uurplanning uitzetten (cron weghalen) |
+| 6 | Scoreberekening → `scores.json` | volgende stap |
+| 7 | Webapp 3 schermen | open |
+| 8 | Design system: 11 modelkleuren (zonder GraphCast) | open |
+| 9 | Fase 5-controle, oplevering v1.0 | open |
 
-Later-lijst: v2 scherm **Vooruitblik** (plek in onderbalk gereserveerd; data wordt al opgeslagen). Eventueel weekbericht.
+## Datastructuur (in repo `data/`)
+- `voorspellingen/YYYY-MM.jsonl` (maand van rundatum, alleen toevoegen): per regel één model × run: `model, id, run, opgehaald, herkomst (live/archief), dag{datum:{tmax,tmin,neerslag,wind,stoten,zon}}, uur{start,t,p,w,g,z}` (dag 1–10, uren vanaf run+25 u).
+- `voorspellingen/niet-beschikbaar.jsonl`: runs die definitief niet in het archief staan.
+- `metingen/dag.jsonl`: KNMI-dagwaarden per versie (`datum, opgehaald, status, tmax, tmin, neerslag, wind, stoten, wind_uur_max, zon`); laatste regel per datum = geldend.
+- `metingen/uur/YYYY-MM.jsonl`: KNMI-uurwaarden per dag per versie (t, p, w, g, z; index 0 = 00–01 UTC).
+- `status.json`: laatste dagelijkse run + meldingen (voor foutmelding bovenaan in app).
 
-## Wat de gebruiker moet doen
-- Bij stap 2: zelf inloggen op GitHub (geen wachtwoord in de chat); Claude krijgt toegang via de GitHub-koppeling (`add_repo` met push) of de gebruiker maakt de repo aan.
+## Geleerd tijdens bouwen
+- Single Runs API (`single-runs-api.open-meteo.com`) altijd met `forecast_days` (standaard 7). Traag: ±15 s per aanvraag.
+- Een dag telt alleen met alle 24 uren (00–24 UTC) → bereik: Harmonie dag 1, ARPEGE 1–3, ICON/UKMO 1–6, GEM 1–9, rest 1–10.
+- AIFS geen windstoten; JMA geen windstoten en zon → "n.b.". JMA heeft losse gaten in het archief.
+- KNMI dagwaarden lopen ±2 dagen achter, uurwaarden ±3; script haalt elke run 40 dagen opnieuw en bewaart alleen wijzigingen.
+- Voorlopig/definitief: aanname "vóór vorige maand = definitief" (aanpasbaar, alle versies bewaard).
+- KNMI TX/TN (continu gemeten) wijken 0,1–0,6 °C af van max/min van uurwaarden → scoren op KNMI-dagwaarden.
+- GFS geeft in december veel te veel zon (verwacht effect in de scores).
 
-## Startprompt voor de nieuwe chat
-> /artefact-bouwmethode Ik ga verder met MeteoSync. Ontwerp is goedgekeurd: zie bijgevoegde `meteosync-ontwerpbesluiten.md` en `meteosync-overdracht.md`. Begin bij fase 3: zet het bouwplan in de takenlijst en start met stap 1 (API-test per model) en stap 2 (repo). Niets aan het ontwerp heropenen zonder nieuwe reden.
+## Startprompt nieuwe chat (in project MeteoSync)
+> /artefact-bouwmethode Verder met MeteoSync, bouwfase. Lees `meteosync-overdracht.md` in de projectkennis. Koppel de repo ajexterkate/meteosync (push). Doe eerst de controles van stap 4 en 5 (geplande runs 8 dec, aantal dagen per model, uurplanning inhaalslag uitzetten als klaar), daarna stap 6 scoreberekening.
