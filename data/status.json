@@ -1,8 +1,8 @@
 {
- "laatste_run": "2026-12-07T13:16Z",
- "voorspellingen_toegevoegd": 69,
- "metingen_dag_nieuw": 39,
- "metingen_uur_nieuw": 39,
+ "laatste_run": "2026-12-07T16:48Z",
+ "voorspellingen_toegevoegd": 0,
+ "metingen_dag_nieuw": 0,
+ "metingen_uur_nieuw": 0,
  "meldingen": [
   "JMA 2026-12-07: HTTP 400: The requested model run is not available. Model: jma_gsm, run: 2026-12-07T00:00Z"
  ]
