@@ -22,6 +22,7 @@ KNMI_DAG = "https://www.daggegevens.knmi.nl/klimatologie/daggegevens"
 KNMI_UUR = "https://www.daggegevens.knmi.nl/klimatologie/uurgegevens"
 HORIZON = 10
 INHALEN_DAGEN = 7
+ARCHIEF_START = dt.date(2026, 4, 2)  # Single Runs API, meeste modellen
 METING_DAGEN = 40
 
 MODELS = {  # naam in app -> Open-Meteo ID (vastgelegd 2026-12-07)
@@ -137,8 +138,18 @@ def fetch_run(name, mid, run_date):
             "dag": dagen, "uur": uur}, None
 
 
-def fetch_forecasts(run_dates):
-    seen = existing_runs(run_dates)
+GEEN_ARCHIEF = ROOT / "voorspellingen" / "niet-beschikbaar.jsonl"
+
+
+def final_missing():
+    if not GEEN_ARCHIEF.exists():
+        return set()
+    return {(r["model"], r["run"]) for r in map(json.loads, GEEN_ARCHIEF.read_text().splitlines())}
+
+
+def fetch_forecasts(run_dates, final=False):
+    """final=True: een 400 bij een oude run is definitief; vastleggen zodat we niet blijven proberen."""
+    seen = existing_runs(run_dates) | final_missing()
     added, missing = 0, []
     for d in sorted(run_dates):
         for name, mid in MODELS.items():
@@ -148,6 +159,11 @@ def fetch_forecasts(run_dates):
             time.sleep(1)
             if rec is None:
                 missing.append(f"{name} {d}: {err}")
+                if final and err and err.startswith("HTTP 400"):
+                    GEEN_ARCHIEF.parent.mkdir(parents=True, exist_ok=True)
+                    with GEEN_ARCHIEF.open("a") as fh:
+                        fh.write(json.dumps({"model": name, "run": f"{d}T00:00",
+                                             "vastgesteld": nu_txt}) + "\n")
                 continue
             f = month_file(d)
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -182,9 +198,9 @@ def status_for(day):
     return "definitief" if day < first_prev else "voorlopig"
 
 
-def fetch_measurements():
+def fetch_measurements(start=None):
     end = nu.date()
-    start = end - dt.timedelta(days=METING_DAGEN)
+    start = start or end - dt.timedelta(days=METING_DAGEN)
     n_dag = n_uur = 0
     # dagwaarden
     rows, err = http_json(KNMI_DAG, {"stns": 290, "vars": "TX:TN:RH:FG:FXX:FHX:SQ",
@@ -238,24 +254,39 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="*", help="rundatums YYYY-MM-DD")
     ap.add_argument("--geen-metingen", action="store_true")
+    ap.add_argument("--inhaal", type=int, metavar="N",
+                    help="haal de eerste N rundagen met gaten op (vanaf archiefstart, ouder dan 7 dagen)")
     ap.add_argument("--geen-voorspellingen", action="store_true")
+    ap.add_argument("--metingen-vanaf", help="KNMI-metingen vanaf YYYY-MM-DD (eenmalige inhaalslag)")
     a = ap.parse_args()
-    if a.runs:
+    if a.inhaal:
+        last = nu.date() - dt.timedelta(days=INHALEN_DAGEN + 1)
+        alle = [ARCHIEF_START + dt.timedelta(days=i) for i in range((last - ARCHIEF_START).days + 1)]
+        klaar = existing_runs(alle) | final_missing()
+        runs = [d for d in alle if any((m, f"{d}T00:00") not in klaar for m in MODELS)][:a.inhaal]
+        print(f"inhaal: {len(runs)} rundagen ({runs[0] if runs else '-'} t/m {runs[-1] if runs else '-'}), "
+              f"nog open na deze portie: {sum(1 for d in alle if any((m, f'{d}T00:00') not in klaar for m in MODELS)) - len(runs)}")
+        a.geen_metingen = True
+    elif a.runs:
         runs = [dt.date.fromisoformat(x) for x in a.runs]
     else:
         runs = [nu.date() - dt.timedelta(days=i) for i in range(INHALEN_DAGEN + 1)]
     errors = []
     added = 0
     if not a.geen_voorspellingen:
-        added, missing = fetch_forecasts(runs)
+        added, missing = fetch_forecasts(runs, final=bool(a.inhaal))
         # alleen ontbrekende run van vandaag is een melding waard; oudere worden later ingehaald
         errors += [m for m in missing if str(nu.date()) in m]
     n_dag = n_uur = 0
     if not a.geen_metingen:
-        n_dag, n_uur, err = fetch_measurements()
+        n_dag, n_uur, err = fetch_measurements(
+            dt.date.fromisoformat(a.metingen_vanaf) if a.metingen_vanaf else None)
         errors += err
     status = {"laatste_run": nu_txt, "voorspellingen_toegevoegd": added,
               "metingen_dag_nieuw": n_dag, "metingen_uur_nieuw": n_uur, "meldingen": errors}
+    if a.inhaal:  # status.json is voor de dagelijkse run (melding in de app)
+        print(json.dumps(status, indent=1, ensure_ascii=False)[:2000])
+        return
     (ROOT / "status.json").parent.mkdir(parents=True, exist_ok=True)
     (ROOT / "status.json").write_text(json.dumps(status, indent=1, ensure_ascii=False))
     print(json.dumps(status, indent=1, ensure_ascii=False))
