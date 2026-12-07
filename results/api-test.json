@@ -1,0 +1,400 @@
+{
+ "getest": "2026-12-07T13:09+00:00",
+ "resultaten": {
+  "ECMWF IFS": {
+   "ecmwf_ifs": {
+    "live": {
+     "uren": 361,
+     "dagen": 15.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 361,
+     "dagen": 15.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 361,
+     "dagen": 15.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "run 2024-03-15": {
+     "uren": 241,
+     "dagen": 10.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2024-03-15T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "ECMWF AIFS": {
+   "ecmwf_aifs025_single": {
+    "live": {
+     "uren": 372,
+     "dagen": 15.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 366,
+     "dagen": 15.2,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 366,
+     "dagen": 15.2,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "ICON": {
+   "icon_global": {
+    "live": {
+     "uren": 181,
+     "dagen": 7.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 181,
+     "dagen": 7.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 181,
+     "dagen": 7.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "GFS": {
+   "gfs_global": {
+    "live": {
+     "uren": 384,
+     "dagen": 16.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 384,
+     "dagen": 16.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 384,
+     "dagen": 16.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "GraphCast": {
+   "gfs_graphcast025": {
+    "live": {
+     "uren": 0,
+     "dagen": 0.0,
+     "variabelen": {
+      "temperature_2m": false,
+      "precipitation": false,
+      "wind_speed_10m": false,
+      "wind_gusts_10m": false,
+      "sunshine_duration": false
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "fout": "HTTP 400: The requested model run is not available. Model: ncep_gfs_graphcast025, run: 2026-12-06T00:00Z"
+    },
+    "run 2026-04-02": {
+     "uren": 384,
+     "dagen": 16.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": false
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "UKMO": {
+   "ukmo_global_deterministic_10km": {
+    "live": {
+     "uren": 169,
+     "dagen": 7.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 169,
+     "dagen": 7.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 169,
+     "dagen": 7.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "ARPEGE": {
+   "meteofrance_arpege_world": {
+    "live": {
+     "uren": 109,
+     "dagen": 4.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 103,
+     "dagen": 4.3,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 103,
+     "dagen": 4.3,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  },
+  "GEM": {
+   "gem_global": {
+    "live": {
+     "uren": 241,
+     "dagen": 10.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 241,
+     "dagen": 10.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "fout": "HTTP 400: The requested model run is not available. Model: cmc_gem_gdps_15km, run: 2026-04-02T00:00Z"
+    },
+    "archief vanaf": "\u2264 2026-09-01"
+   }
+  },
+  "JMA": {
+   "jma_gsm": {
+    "live": {
+     "uren": 258,
+     "dagen": 10.8,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": false
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 270,
+     "dagen": 11.2,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": false,
+      "sunshine_duration": false
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "fout": "HTTP 400: The requested model run is not available. Model: jma_gsm, run: 2026-04-02T00:00Z"
+    },
+    "archief vanaf": "\u2264 2026-06-01"
+   }
+  },
+  "KNMI Harmonie": {
+   "knmi_harmonie_arome_europe": {
+    "live": {
+     "uren": 71,
+     "dagen": 3.0,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-07T00:00"
+    },
+    "run gisteren": {
+     "uren": 61,
+     "dagen": 2.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-12-06T00:00"
+    },
+    "run 2026-04-02": {
+     "uren": 61,
+     "dagen": 2.5,
+     "variabelen": {
+      "temperature_2m": true,
+      "precipitation": true,
+      "wind_speed_10m": true,
+      "wind_gusts_10m": true,
+      "sunshine_duration": true
+     },
+     "eerste": "2026-04-02T00:00"
+    },
+    "archief vanaf": "2026-04-02"
+   }
+  }
+ }
+}
