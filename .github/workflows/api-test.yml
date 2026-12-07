@@ -1,16 +1,14 @@
 name: API-test per model
 on:
   workflow_dispatch:
-  push:
-    paths: ["scripts/api_test.py", ".github/workflows/api-test.yml"]
 permissions:
   contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: python scripts/api_test.py
       - name: Resultaat opslaan
