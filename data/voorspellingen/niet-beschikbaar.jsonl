@@ -96,3 +96,6 @@
 {"model": "GEM", "run": "2026-05-25T00:00", "vastgesteld": "2026-12-07T17:29Z"}
 {"model": "GEM", "run": "2026-05-26T00:00", "vastgesteld": "2026-12-07T17:29Z"}
 {"model": "GEM", "run": "2026-05-27T00:00", "vastgesteld": "2026-12-07T17:29Z"}
+{"model": "ECMWF AIFS", "run": "2026-06-11T00:00", "vastgesteld": "2026-12-07T18:31Z"}
+{"model": "ARPEGE", "run": "2026-06-11T00:00", "vastgesteld": "2026-12-07T18:31Z"}
+{"model": "KNMI Harmonie", "run": "2026-06-11T00:00", "vastgesteld": "2026-12-07T18:31Z"}
