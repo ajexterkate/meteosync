@@ -1,5 +1,8 @@
 name: Ophalen
 on:
+  schedule:
+    - cron: "0 10 * * *"   # 10:00 UTC
+    - cron: "0 15 * * *"   # 15:00 UTC, tweede poging
   workflow_dispatch:
     inputs:
       runs:
