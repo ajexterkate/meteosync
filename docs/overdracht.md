@@ -3,6 +3,9 @@
 ## Status (7 dec 2026, eind dag 1 bouwen)
 Ontwerp goedgekeurd (fase 1–2). Bouwen volgens skill `artefact-bouwmethode`, fase 3–4. Alle besluiten: `meteosync-ontwerpbesluiten.md` (ook in repo `docs/ontwerpbesluiten.md`).
 
+## Ontwerp herzien (8 dec)
+Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tandwiel. Schetsen: canvas "MeteoSync – schetsen schermen" (https://claude.ai/artifact/3rxmDDF1rsiviyEfixttdt), pagina "Samengevoegd v2". Besluiten 8 dec in `docs/ontwerpbesluiten.md`. Ontwerp is rond; bouwvolgorde: stap 6 → stap 8 → stap 7.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
@@ -18,7 +21,7 @@ Ontwerp goedgekeurd (fase 1–2). Bouwen volgens skill `artefact-bouwmethode`, f
 | 4 | Workflow `ophalen.yml` 10:00 + 15:00 UTC, inhalen laatste 7 dagen | ⏳ controleren: 2 geplande runs op 8 dec geslaagd? |
 | 5 | Inhaalslag `inhaalslag.yml` (elk uur 20 rundagen, vanaf 2 apr) | ⏳ loopt; klaar ±8 dec ochtend. Daarna: aantal dagen per model tellen en uurplanning uitzetten (cron weghalen) |
 | 6 | Scoreberekening → `scores.json` | volgende stap |
-| 7 | Webapp 3 schermen | open |
+| 7 | Webapp 4 schermen (Vandaag, Vergelijk, Ranglijst, Historie) + Instellingen | open |
 | 8 | Design system: 11 modelkleuren (zonder GraphCast) | open |
 | 9 | Fase 5-controle, oplevering v1.0 | open |
 
