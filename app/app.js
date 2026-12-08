@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.0). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '1.2'; // gelijk houden met ?v= in index.html
+  const VERSIE = '1.3'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -579,14 +579,14 @@
       const dec = v === 'zon' || v === 'neerslag' ? 1 : 1;
       const klasse = a => { const r = Math.abs(a) / MARGE[v]; return r <= 0.5 ? 1 : r <= 1 ? 2 : r <= 2 ? 3 : r <= 3 ? 4 : 5; };
       const tab = el('table', { style: 'table-layout:fixed;width:auto;min-width:100%' },
-        el('thead', null, el('tr', null, el('th', { style: 'position:sticky;left:0;background:var(--surface);width:88px;min-width:88px' }, VAR[v].eh),
+        el('thead', null, el('tr', null, el('th', { style: 'position:sticky;left:0;z-index:1;background:var(--surface);padding-left:12px;box-shadow:inset -1px 0 0 var(--line);width:88px;min-width:88px' }, VAR[v].eh),
           G.datums.slice(0, n).map(d => el('th', { class: 'num', style: 'min-width:52px;text-align:center' },
             el('a', { href: '#vergelijk/' + d, style: 'color:var(--marine)' }, fmtKort(d).replace(/^(\S+) /, '$1\u00a0')))))),
         el('tbody', null,
-          el('tr', null, el('th', { scope: 'row', style: 'position:sticky;left:0;background:var(--surface);font-size:12px;color:var(--ink)' }, 'Gemeten'),
+          el('tr', null, el('th', { scope: 'row', style: 'position:sticky;left:0;z-index:1;background:var(--surface);padding-left:12px;box-shadow:inset -1px 0 0 var(--line);font-size:12px;color:var(--ink)' }, 'Gemeten'),
             G.datums.slice(0, n).map((d, i) => el('td', { class: 'num', style: 'text-align:center;font-weight:500' + (G.status[i] === 'voorlopig' ? '' : ''), title: G.status[i] || 'nog niet gemeten' }, gem[i] == null ? '–' : getal(gem[i], dec)))),
           Array.from({ length: 10 }, (_, h) => el('tr', null,
-            el('th', { scope: 'row', style: 'position:sticky;left:0;background:var(--surface);font-size:12px;font-weight:400;color:var(--ink-muted);white-space:nowrap' }, `${h + 1} ${h ? 'dagen' : 'dag'} ervoor`),
+            el('th', { scope: 'row', style: 'position:sticky;left:0;z-index:1;background:var(--surface);padding-left:12px;box-shadow:inset -1px 0 0 var(--line);font-size:12px;font-weight:400;color:var(--ink-muted);white-space:nowrap' }, `${h + 1} ${h ? 'dagen' : 'dag'} ervoor`),
             G.datums.slice(0, n).map((d, i) => {
               if (geenWaarde || h + 1 > bereik) return el('td', { class: 'nb', style: 'text-align:center;font-size:11px' }, 'n.b.');
               const x = rijen[i][h];
@@ -598,7 +598,7 @@
                 style: `text-align:center;background:var(--heat-${k});color:${k >= 4 ? 'var(--surface)' : 'var(--ink)'}` },
                 st.gw === 'afw' ? teken(a, dec) : getal(x, dec), binnen ? el('span', { 'aria-label': ' binnen marge' }, ' ✓') : null);
             })))));
-      plek.append(el('div', { style: 'overflow-x:auto;margin:0 -12px;padding:0 12px' }, tab),
+      plek.append(el('div', { style: 'overflow-x:auto;margin:0 -12px' }, tab),
         el('p', { class: 'meta', style: 'margin-top:6px' }, `Donkerder = verder ernaast · ✓ = binnen ${VAR[v].marge || 'de marge (1 mm)'} · gearceerd = model voorspelt dit niet · – = meting nog niet binnen (KNMI loopt ±2 dagen achter) · tik een datum voor Vergelijk`),
         n < G.datums.length ? el('button', { class: 'lnk', type: 'button', onclick: () => { st.gn = Math.min(G.datums.length, st.gn + 14); toon(); } }, 'Eerdere dagen') : null);
     });
