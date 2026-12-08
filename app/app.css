@@ -68,3 +68,10 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 .schakel input{width:20px;height:20px;accent-color:var(--marine)}
 .voet{padding:0 var(--space-4) var(--space-4)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.icoonrij{display:flex;gap:4px}
+.icoonrij button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--marine);cursor:pointer}
+.icoonrij button[aria-pressed="true"]{background:var(--marine);border-color:var(--marine);color:var(--surface)}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;background:var(--surface);border:1px solid var(--control-border);border-radius:var(--radius-md);max-height:60vh;overflow:auto}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.menu button[aria-selected="true"]{background:var(--info-tint);font-weight:500}
+.chips::-webkit-scrollbar{display:none}

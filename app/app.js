@@ -33,7 +33,14 @@
     chevron: ['M9 6l6 6l-6 6'], links: ['M15 6l-6 6l6 6'],
     check: ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M9 12l2 2l4 -4'],
     alert: ['M12 9v4', 'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z', 'M12 16h.01'],
-    chart: ['M4 19l16 0', 'M4 15l4 -6l4 2l4 -5l4 4']
+    chart: ['M4 19l16 0', 'M4 15l4 -6l4 2l4 -5l4 4'],
+    neer: ['M6 9l6 6l6 -6'],
+    tmax: ['M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5', 'M8 9l4 0', 'M16 9l6 0', 'M19 6l0 6'],
+    tmin: ['M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5', 'M8 9l4 0', 'M16 9l6 0'],
+    neerslag: ['M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7', 'M11 13v2m0 3v2m4 -5v2m0 3v2'],
+    wind: ['M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24', 'M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24', 'M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24'],
+    stoten: ['M6 3v18', 'M6 11l12 -1v-4l-12 -1', 'M10 5.5v5', 'M14 6v4', 'M4 21h4'],
+    zon: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0', 'M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7']
   };
 
   // ---------- hulpjes ----------
@@ -155,6 +162,10 @@
   function kiezer(label, opties, huidig, kies) {
     return el('label', { class: 'kiezer' }, label,
       el('select', { onchange: e => kies(e.target.value) }, opties.map(([w, t]) => el('option', { value: w, selected: w === huidig }, t))));
+  }
+  function varRij(huidig, kies) {
+    return el('div', { class: 'icoonrij', role: 'group', 'aria-label': 'Weervariabele' }, Object.entries(VAR).map(([k, v]) =>
+      el('button', { type: 'button', 'aria-pressed': String(k === huidig), 'aria-label': v.naam, title: v.naam, onclick: () => kies(k) }, ico(k))));
   }
   function leeg(titel, tekst) { return el('div', { class: 'leeg' }, ico('chart'), el('p', { class: 'h2' }, titel), el('p', { class: 'meta' }, tekst)); }
 
@@ -376,9 +387,9 @@
     if (st.s !== 'alle' && st.f !== 'alle') st.f = 'alle';
     main.append(
       seg([['30', '30 dagen'], ['90', '90 dagen'], ['365', '365 dagen']], st.p, w => { st.p = w; toon(); }, 'Periode'),
+      varRij(st.v, w => { st.v = w; toon(); }),
       el('div', { class: 'kiezers' },
         kiezer('Dag vooruit', Array.from({ length: 10 }, (_, k) => [String(k + 1), `Dag ${k + 1} vooruit`]), st.h, w => { st.h = w; toon(); }),
-        kiezer('Weervariabele', Object.entries(VAR).map(([k, v]) => [k, v.naam]), st.v, w => { st.v = w; toon(); }),
         kiezer('Weertype', Object.entries(FILTER), st.f, w => { st.f = w; st.s = 'alle'; toon(); }),
         st.p === '365' ? kiezer('Seizoen', Object.entries(SEIZOEN), st.s, w => { st.s = w; st.f = 'alle'; toon(); }) : null));
     if (!c || !c.dagen) {
@@ -387,7 +398,7 @@
       const hoofd = st.v === 'neerslag' ? 'goed' : 'mae';
       const fmt = r => hoofd === 'goed' ? `${getal(r.goed, 0)}% nat/droog goed` : `${waarde(st.v, r.mae, true)} ernaast`;
       const sub = r => hoofd === 'goed' ? `${waarde('neerslag', r.mae, true)} ernaast` : `${getal(r.binnen, 0)}% binnen ${VAR[st.v].marge}`;
-      main.append(el('p', { class: 'meta' }, `${c.dagen} vergelijkingsdagen${filterTekst ? ' (' + filterTekst + ')' : ''} · alleen dagen waarop alle deelnemende modellen een voorspelling hadden`,
+      main.append(el('p', { class: 'meta' }, `${VAR[st.v].naam} · ${c.dagen} vergelijkingsdagen${filterTekst ? ' (' + filterTekst + ')' : ''} · alleen dagen waarop alle deelnemende modellen een voorspelling hadden`,
         c.weinig ? el('span', null, ' · ', el('b', { style: 'font-weight:500' }, 'nog weinig data'), ', cijfers onder voorbehoud') : null));
       const top = modellenZonderGem(c).slice(0, 3);
       main.append(el('section', { class: 'top3', 'aria-label': 'Top 3' }, top.map((r, k) => el('div', { class: 'card rij' + (k === 0 ? ' eerste' : ''), style: 'border-top:1px solid var(--line);min-height:56px' + (c.weinig ? ';color:var(--ink-muted)' : '') },
@@ -448,7 +459,7 @@
     const st = staat.historie;
     st.p = st.p || inst.periode;
     main.append(seg([['30', '30 dagen'], ['90', '90 dagen'], ['365', '365 dagen']], st.p, w => { st.p = w; toon(); }, 'Periode'),
-      el('div', { class: 'kiezers' }, kiezer('Weervariabele', Object.entries(VAR).map(([k, v]) => [k, v.naam]), st.v, w => { st.v = w; toon(); })));
+      varRij(st.v, w => { st.v = w; toon(); }));
     // trend per week
     const t = (S.trend_dag1_365d || {})[st.v];
     const kaartT = el('section', { class: 'card pad', 'aria-label': 'Trend' });
@@ -536,15 +547,25 @@
   function voorspelGeschiedenis() {
     const st = staat.historie;
     const volgorde = inst.modellen.concat(S.modellen.filter(m => m !== 'Gemiddelde' && !inst.modellen.includes(m)));
-    st.gm = st.gm && volgorde.includes(st.gm) ? st.gm : volgorde[0];
+    const besteC = cel(inst.periode, 'alle', '1', st.gv), beste = (modellenZonderGem(besteC)[0] || {}).m;
+    if (!st.gm || !volgorde.includes(st.gm)) st.gm = beste || volgorde[0];
     const kaart = el('section', { class: 'card pad', 'aria-label': 'Voorspelgeschiedenis', style: 'display:flex;flex-direction:column;gap:10px' },
       el('div', null, el('h2', { class: 'h2' }, 'Voorspelgeschiedenis'), el('p', { class: 'meta' }, 'Hoe de voorspelling voor een dag veranderde naarmate die dag dichterbij kwam')),
-      el('div', { class: 'chips', style: 'flex-wrap:nowrap;overflow-x:auto', role: 'group', 'aria-label': 'Weervariabele' }, Object.entries(VAR).map(([k, v]) =>
-        el('button', { class: 'chip', type: 'button', 'aria-pressed': String(k === st.gv), onclick: () => { st.gv = k; toon(); } }, v.naam))),
-      el('div', { class: 'chips', style: 'flex-wrap:nowrap;overflow-x:auto', role: 'group', 'aria-label': 'Model' }, volgorde.map(m =>
-        el('button', { class: 'chip', type: 'button', 'aria-pressed': String(m === st.gm), onclick: () => { st.gm = m; toon(); } },
-          el('span', { class: 'streep', style: 'height:12px;background:' + (m === st.gm ? 'var(--surface)' : kleur(m)) }), kortNaam(m)))),
-      seg([['waarde', 'Voorspeld'], ['afw', 'Afwijking']], st.gw, w => { st.gw = w; toon(); }, 'Weergave'));
+      varRij(st.gv, w => { st.gv = w; st.gm = null; st.menu = false; toon(); }),
+      el('div', { style: 'display:flex;gap:8px;align-items:center' },
+        el('div', { style: 'position:relative;flex:1;min-width:0' },
+          el('button', { class: 'chip', type: 'button', style: 'width:100%;justify-content:flex-start', 'aria-haspopup': 'listbox', 'aria-expanded': String(!!st.menu), onclick: () => { st.menu = !st.menu; toon(); } },
+            el('span', { class: 'streep', style: 'height:14px;background:' + kleur(st.gm) }),
+            el('span', { style: 'overflow:hidden;text-overflow:ellipsis' }, kortNaam(st.gm)),
+            st.gm === beste ? el('span', { class: 'label ok' }, 'beste') : null,
+            el('span', { style: 'margin-left:auto;display:flex' }, ico('neer', 'sm'))),
+          st.menu ? el('div', { class: 'menu', role: 'listbox', 'aria-label': 'Model' }, volgorde.map((m, k) => el('button', {
+            type: 'button', role: 'option', 'aria-selected': String(m === st.gm), style: k === inst.modellen.length ? 'border-top:1px solid var(--line)' : null,
+            onclick: () => { st.gm = m; st.menu = false; toon(); } },
+            el('span', { class: 'streep', style: 'background:' + kleur(m) }), el('span', { style: 'flex:1' }, m), m === beste ? el('span', { class: 'label ok' }, 'beste') : null))) : null),
+        el('div', { class: 'seg', style: 'flex:none', role: 'group', 'aria-label': 'Weergave' }, [['waarde', 'Waarde'], ['afw', 'Afwijking']].map(([w, t]) =>
+          el('button', { type: 'button', style: 'padding:0 10px', 'aria-pressed': String(w === st.gw), onclick: () => { st.gw = w; toon(); } }, t)))),
+      el('p', { class: 'meta' }, `${VAR[st.gv].naam} · ${st.gm}${st.gm === beste ? ' (beste op dag 1, laatste ' + inst.periode + ' dagen)' : ''} · ${st.gw === 'afw' ? 'afwijking' : 'voorspeld'} in ${VAR[st.gv].eh}`));
     const plek = el('div', null, el('div', { class: 'skelet', style: 'height:200px' }));
     kaart.append(plek);
     laadGesch().then(G => {
