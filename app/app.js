@@ -231,8 +231,8 @@
         svg('svg', { class: 'grafiek', viewBox: `0 0 ${W} 44`, role: 'img', 'aria-label': `Spreiding max-temp: ${getal(e.laagste.tmax)} tot ${getal(e.hoogste.tmax)} °C over ${e.modellen} modellen` },
           svg('line', { x1: 16, x2: W - 16, y1: 18, y2: 18, stroke: 'var(--line)', 'stroke-width': 2 }),
           punten.map(r => svg('circle', { cx: x(r.tmax), cy: 18, r: 6, fill: kleur(r.m), stroke: 'var(--surface)', 'stroke-width': 1.5 }, svg('title', null, `${r.m}: ${getal(r.tmax)} °C`))),
-          svg('text', { x: 16, y: 40, class: 'as' }, getal(e.laagste.tmax) + ' °C'),
-          svg('text', { x: W - 16, y: 40, class: 'as', 'text-anchor': 'end' }, getal(e.hoogste.tmax) + ' °C')),
+          svg('text', { x: 16, y: 40, class: 'as' }, `${getal(e.laagste.tmax)} °C · ${kortNaam(e.laagste.m)}`),
+          svg('text', { x: W - 16, y: 40, class: 'as', 'text-anchor': 'end' }, `${kortNaam(e.hoogste.m)} · ${getal(e.hoogste.tmax)} °C`)),
         el('p', { class: 'meta' }, 'Eens zijn betekent niet automatisch dat het klopt.')));
     }
 
