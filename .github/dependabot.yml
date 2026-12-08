@@ -1,0 +1,10 @@
+# Houdt de gepinde GitHub Actions (commit-SHA) wekelijks actueel via een PR.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

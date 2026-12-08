@@ -39,6 +39,31 @@ MODELS = {  # naam in app -> Open-Meteo ID (vastgelegd 2026-12-07)
 OM_VARS = {"t": "temperature_2m", "p": "precipitation", "w": "wind_speed_10m",
            "g": "wind_gusts_10m", "z": "sunshine_duration"}
 
+# Bereikcontrole: onmogelijke of niet-numerieke waarden worden None (beschermt scores tegen kapotte/vervalste API-data)
+GRENZEN = {"t": (-40, 50), "p": (0, 150), "w": (0, 75), "g": (0, 90),  # per uur
+           "z_s": (0, 3600), "z_u": (0, 1),                             # zon per uur: Open-Meteo s, KNMI uur
+           "tmax": (-40, 50), "tmin": (-40, 50), "neerslag": (0, 300), "wind": (0, 75),
+           "stoten": (0, 90), "wind_uur_max": (0, 75), "zon": (0, 17)}
+
+
+def plausibel(v, soort):
+    lo, hi = GRENZEN[soort]
+    ok = isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi
+    return v if ok else None
+
+
+def reeks(lst, soort):
+    return [plausibel(x, soort) for x in lst] if isinstance(lst, list) else None
+
+
+def datum(txt):
+    """Strikte YYYY-MM-DD uit API-tekst, anders None (voorkomt rare bestandsnamen)."""
+    try:
+        return dt.date.fromisoformat(str(txt)[:10]).isoformat()
+    except ValueError:
+        return None
+
+
 nu = dt.datetime.now(dt.timezone.utc)
 nu_txt = nu.isoformat(timespec="minutes").replace("+00:00", "Z")
 
@@ -112,7 +137,7 @@ def fetch_run(name, mid, run_date):
         return None, err
     hh = data.get("hourly", {})
     times = hh.get("time", [])
-    h = {k: hh.get(v) for k, v in OM_VARS.items()}
+    h = {k: reeks(hh.get(v), "z_s" if k == "z" else k) for k, v in OM_VARS.items()}
     if not any(x is not None for x in (h["t"] or [])):
         return None, "lege reeks"
     dagen = {}
@@ -178,7 +203,7 @@ def fetch_forecasts(run_dates, final=False):
 
 def knmi(v):
     """KNMI-waarde in 0,1-eenheden; -1 betekent < 0,05."""
-    if v is None:
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
         return None
     return 0.0 if v == -1 else round(v / 10, 1)
 
@@ -212,11 +237,14 @@ def fetch_measurements(start=None):
     last = latest_versions(path, "datum")
     with path.open("a") as fh:
         for r in rows:
-            d = r["date"][:10]
+            d = datum(r.get("date"))
+            if not d:
+                continue
             vals = {"tmax": knmi(r.get("TX")), "tmin": knmi(r.get("TN")),
                     "neerslag": knmi(r.get("RH")), "wind": knmi(r.get("FG")),
                     "stoten": knmi(r.get("FXX")), "wind_uur_max": knmi(r.get("FHX")),
                     "zon": knmi(r.get("SQ"))}
+            vals = {k: plausibel(v, k) for k, v in vals.items()}
             st = status_for(dt.date.fromisoformat(d))
             old = last.get(d)
             if old and all(old.get(k) == v for k, v in vals.items()) and old["status"] == st:
@@ -231,11 +259,17 @@ def fetch_measurements(start=None):
         return n_dag, 0, [f"KNMI uur: {err}"]
     per_day = {}
     for r in rows:
-        d = r["date"][:10]
+        d = datum(r.get("date"))
+        try:
+            i = int(r.get("hour")) - 1
+        except (TypeError, ValueError):
+            continue
+        if not d or not 0 <= i < 24:
+            continue
         e = per_day.setdefault(d, {k: [None] * 24 for k in "tpwgz"})
-        i = int(r["hour"]) - 1
-        e["t"][i], e["p"][i], e["w"][i] = knmi(r.get("T")), knmi(r.get("RH")), knmi(r.get("FH"))
-        e["g"][i], e["z"][i] = knmi(r.get("FX")), knmi(r.get("SQ"))
+        e["t"][i], e["p"][i], e["w"][i] = (plausibel(knmi(r.get("T")), "t"), plausibel(knmi(r.get("RH")), "p"),
+                                           plausibel(knmi(r.get("FH")), "w"))
+        e["g"][i], e["z"][i] = plausibel(knmi(r.get("FX")), "g"), plausibel(knmi(r.get("SQ")), "z_u")
     for d, e in sorted(per_day.items()):
         path = ROOT / "metingen" / "uur" / f"{d[:7]}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
