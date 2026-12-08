@@ -37,6 +37,7 @@ Kern in één regel: GitHub Actions haalt dagelijks op (0 tokens per dag), GitHu
 
 ## Ontwerp
 - Huisstijl: design system "Arjan Exterkate". Primair gebruik: mobiel.
+- Na elke wijziging in `app/`: versie ophogen in `index.html` (`?v=`) én `VERSIE` in `app/app.js`, anders houdt de telefoon de oude versie vast.
 - Data in de webapp tonen met `textContent` (geen `innerHTML`), geen externe scripts.
 
 ## Mappen

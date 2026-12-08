@@ -1,6 +1,7 @@
 /* MeteoSync – webapp (v1.0). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
+  const VERSIE = '1.2'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -652,7 +653,7 @@
       uitleg(),
       el('section', { class: 'card pad' }, el('h2', { class: 'h2' }, 'Bronnen'),
         el('p', { style: 'margin:6px 0 0' }, 'Voorspellingen: Open-Meteo (9 modellen, run 00 UTC). Metingen: KNMI-station Twente (290). Voorlopige metingen worden later definitief; scores worden bij elke run opnieuw berekend.'),
-        el('p', { class: 'meta', style: 'margin-top:6px' }, `Scores berekend ${fmtStempel(S.berekend)}`)));
+        el('p', { class: 'meta', style: 'margin-top:6px' }, `App-versie ${VERSIE} · scores berekend ${fmtStempel(S.berekend)}`)));
   }
 
   laad();
