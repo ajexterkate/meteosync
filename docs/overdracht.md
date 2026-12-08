@@ -31,6 +31,7 @@ Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tand
 ## Webapp (stap 7)
 - `app/tokens.css` is gegenereerd uit design system tokens.json (opnieuw maken als de huisstijl wijzigt). Fonts Roboto 400/500 in `app/fonts/`.
 - Data: `data/scores.json` + `data/dag/YYYY-MM-DD.json` (laatste 60 dagen t/m morgen; meting + per model dag 1–10, uurreeksen voor dag 1/2/5/10). Beide gemaakt door `scores.py`, dat nu ook in `inhaalslag.yml` draait.
+- Historie heeft de Voorspelgeschiedenis (data `data/geschiedenis.json`, 60 dagen + morgen).
 - Instellingen in localStorage (`meteosync-inst`): mijn modellen (max 4), standaardperiode, dag vooruit, wind m/s / km/u / Bft.
 - github.io is vanuit Claude's cloud niet bereikbaar en het ingebouwde browserpaneel was niet beschikbaar: testen met jsdom (`node` + data uit de repo).
 

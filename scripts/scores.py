@@ -303,6 +303,18 @@ def trend(vs, met, ranglijst):
     return uit
 
 
+def geschiedenis(vs, met, laatste_run):
+    """data/geschiedenis.json: per datum (nieuwste eerst) meting en voorspelling 1-10 dagen ervoor."""
+    eind = max(laatste_run + dt.timedelta(days=1), max(met)) if laatste_run else max(met)
+    datums = [eind - dt.timedelta(days=i) for i in range((eind - max(met)).days + DAG_VENSTER)]
+    uit = {"datums": [x.isoformat() for x in datums],
+           "gemeten": {v: [met[x].get(v) if x in met else None for x in datums] for v in VARS},
+           "status": [met[x].get("status") if x in met else None for x in datums],
+           "modellen": {m: {v: [[voorspelling(vs, m, x, h, v) for h in range(1, HORIZON + 1)] for x in datums]
+                            for v in VARS} for m in MODELLEN}}
+    (DATA / "geschiedenis.json").write_text(json.dumps(uit, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main():
     met = lees_metingen()
     vs, herkomst, laatste_run = lees_voorspellingen()
@@ -336,6 +348,7 @@ def main():
     uit["vandaag"] = vandaag(vs, herkomst, met, laatste_run, ranglijst)
     uit["trend_dag1_365d"] = trend(vs, met, ranglijst)
     uit["dagen"] = dagbestanden(met, laatste_run)
+    geschiedenis(vs, met, laatste_run)
     UIT.write_text(json.dumps(uit, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     c = ranglijst["30"]["alle"]["1"]["tmax"]
     print(f"scores.json: {UIT.stat().st_size // 1024} kB, metingen tot {eind}, "
