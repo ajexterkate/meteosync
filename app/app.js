@@ -192,7 +192,7 @@
       el('div', { style: 'display:flex;gap:16px;font-size:13px;flex-wrap:wrap' },
         el('span', null, 'Regen ' + (g.neerslag ? getal(g.neerslag.waarde) + ' mm' : 'n.b.')),
         el('span', null, 'Wind ' + (g.wind ? windWaarde(g.wind.waarde) : 'n.b.')),
-        el('span', null, 'Zon ' + (g.zon ? getal(g.zon.waarde, 0) + ' uur' : 'n.b.'))),
+        el('span', null, 'Zon ' + (g.zon ? getal(g.zon.waarde, 1) + ' uur' : 'n.b.'))),
       beste ? el('div', { class: 'scheid' },
         el('p', { class: 'zacht', style: 'margin:0;font-size:12px' }, 'Betrouwbaarste model voor max-temp, 1 dag vooruit'),
         el('p', { class: 'beste' }, beste.m),
@@ -480,7 +480,7 @@
     af.sort((a, b) => b.w - a.w);
     const kaartA = el('section', { class: 'card', 'aria-label': 'Vaste afwijkingen' },
       el('div', { style: 'padding:10px 12px' }, el('h2', { class: 'h2' }, 'Vaste afwijkingen'), el('p', { class: 'meta' }, `Gemiddeld voorspeld min gemeten · dag 1 vooruit · laatste ${st.p} dagen`)));
-    const top = af.slice(0, 5);
+    const perVar = {}; const top = af.filter(a => (perVar[a.v] = (perVar[a.v] || 0) + 1) <= 2).slice(0, 5);
     if (!top.length) kaartA.append(el('div', { style: 'padding:0 12px 12px' }, el('p', { class: 'meta' }, 'Nog te weinig data (minder dan 20 vergelijkingsdagen).')));
     const maxB = Math.max(...top.map(a => Math.abs(a.b) / MARGE[a.v]), 1);
     for (const a of top) {
@@ -555,7 +555,7 @@
 
   // ---------- Instellingen ----------
   function instellingen(main) {
-    const modellen = S.modellen;
+    const modellen = S.modellen.filter(m => m !== 'Gemiddelde');
     const kaartM = el('section', { class: 'card', 'aria-label': 'Modellen in grafieken' },
       el('div', { style: 'padding:10px 12px' }, el('h2', { class: 'h2' }, 'Mijn modellen'), el('p', { class: 'meta' }, 'Kies max. 4 voor Vandaag, Vergelijk en de trend. De ranglijst telt altijd alle modellen mee.')));
     for (const m of modellen) {

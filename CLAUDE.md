@@ -51,10 +51,10 @@ Kern in één regel: GitHub Actions haalt dagelijks op (0 tokens per dag), GitHu
   - `status.json`: laatste run + meldingen voor de app
 - `results/`: uitkomsten API-test (`api-test.md` is de geldende)
 - `docs/`: `ontwerpbesluiten.md`, `overdracht.md`, `projectinstructies.md`
-- `index.html`: webapp (GitHub Pages, branch main /root); nu nog placeholder
+- `index.html` + `app/`: webapp (GitHub Pages, branch main /root); `data/dag/`: dagbestanden voor Vergelijk
 
 ## Status
 <!-- Kort houden: alleen huidige fase + volgende stap. Details: docs/overdracht.md -->
 - Fase: bouwen v1 (stap 1–3 klaar; stap 4–5 controleren).
 - Inhaalslag archief: april–juni 2026 deels binnen; loopt nog.
-- Stap 6 klaar (`data/scores.json`). Volgende: stap 8 modelkleuren, daarna webapp (stap 7).
+- Stap 6, 8 en 7 klaar (8 dec): scores, modelkleuren, webapp v1 in `index.html` + `app/`. Volgende: stap 9 controle op telefoon.
