@@ -44,7 +44,7 @@ Kern in één regel: GitHub Actions haalt dagelijks op (0 tokens per dag), GitHu
   - `ophalen.yml`: dagelijks ophalen (10:00 + 15:00 UTC)
   - `inhaalslag.yml`: archief aanvullen (elk uur, tijdelijk)
   - `api-test.yml`: eenmalige API-test per model
-- `scripts/`: `fetch.py` (ophalen voorspellingen + KNMI), `api_test.py`
+- `scripts/`: `fetch.py` (ophalen voorspellingen + KNMI), `scores.py` (→ `data/scores.json`), `api_test.py`
 - `data/` (alleen toevoegen)
   - `voorspellingen/YYYY-MM.jsonl`: per model × run; `niet-beschikbaar.jsonl`
   - `metingen/dag.jsonl`, `metingen/uur/YYYY-MM.jsonl`: KNMI-waarden per versie
@@ -57,4 +57,4 @@ Kern in één regel: GitHub Actions haalt dagelijks op (0 tokens per dag), GitHu
 <!-- Kort houden: alleen huidige fase + volgende stap. Details: docs/overdracht.md -->
 - Fase: bouwen v1 (stap 1–3 klaar; stap 4–5 controleren).
 - Inhaalslag archief: april–juni 2026 deels binnen; loopt nog.
-- Volgende stap: stap 6 scoreberekening → `scores.json`, daarna webapp (stap 7).
+- Stap 6 klaar (`data/scores.json`). Volgende: stap 8 modelkleuren, daarna webapp (stap 7).

@@ -4,7 +4,7 @@
 Ontwerp goedgekeurd (fase 1–2). Bouwen volgens skill `artefact-bouwmethode`, fase 3–4. Alle besluiten: `meteosync-ontwerpbesluiten.md` (ook in repo `docs/ontwerpbesluiten.md`).
 
 ## Ontwerp herzien (8 dec)
-Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tandwiel. Schetsen: canvas "MeteoSync – schetsen schermen" (https://claude.ai/artifact/3rxmDDF1rsiviyEfixttdt), pagina "Samengevoegd v2". Besluiten 8 dec in `docs/ontwerpbesluiten.md`. Ontwerp is rond; bouwvolgorde: stap 6 → stap 8 → stap 7.
+Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tandwiel. Schetsen: canvas "MeteoSync – schetsen schermen" (https://claude.ai/artifact/3rxmDDF1rsiviyEfixttdt), pagina "Samengevoegd v2". Besluiten 8 dec in `docs/ontwerpbesluiten.md`. Ontwerp is rond; bouwvolgorde: stap 6 (klaar) → stap 8 → stap 7.
 
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
@@ -20,10 +20,13 @@ Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tand
 | 3 | Ophaalscript `scripts/fetch.py` | ✅ eenheden nagerekend tegen KNMI |
 | 4 | Workflow `ophalen.yml` 10:00 + 15:00 UTC, inhalen laatste 7 dagen | ⏳ controleren: 2 geplande runs op 8 dec geslaagd? |
 | 5 | Inhaalslag `inhaalslag.yml` (elk uur 20 rundagen, vanaf 2 apr) | ⏳ loopt; klaar ±8 dec ochtend. Daarna: aantal dagen per model tellen en uurplanning uitzetten (cron weghalen) |
-| 6 | Scoreberekening → `scores.json` | volgende stap |
+| 6 | Scoreberekening `scripts/scores.py` → `data/scores.json` | ✅ 8 dec; draait in `ophalen.yml` na het ophalen. 587 kB (42 kB gzip). Uitkomst steekproef nagerekend |
 | 7 | Webapp 4 schermen (Vandaag, Vergelijk, Ranglijst, Historie) + Instellingen | open |
 | 8 | Design system: 11 modelkleuren (zonder GraphCast) | open |
 | 9 | Fase 5-controle, oplevering v1.0 | open |
+
+## scores.json (stap 6)
+`ranglijst[periode 30/90/365][filter alle/vorst/zomers/zware_neerslag/harde_wind/droog_rustig][dag 1–10][variabele]` en `seizoen_365d[winter/lente/zomer/herfst][dag][variabele]`. Per vergelijking: `dagen`, `weinig` (< 20), `van/tot`, `samenstelling`, `rij` (gesorteerd, `plek`, `mae`, `bias` = voorspeld − gemeten, `binnen` %, neerslag ook `goed` %), `nb` (reden: buiten_bereik / geen_waarde / te_weinig_data met heeft/van / geen_data). `vandaag`: laatste run, morgen per model + gemiddelde, `eensgezindheid_tmax`, `betrouwbaarst_30d`, `laatste_controle`. `herkomst_runs_365d`: live/archief per model.
 
 ## Datastructuur (in repo `data/`)
 - `voorspellingen/YYYY-MM.jsonl` (maand van rundatum, alleen toevoegen): per regel één model × run: `model, id, run, opgehaald, herkomst (live/archief), dag{datum:{tmax,tmin,neerslag,wind,stoten,zon}}, uur{start,t,p,w,g,z}` (dag 1–10, uren vanaf run+25 u).
