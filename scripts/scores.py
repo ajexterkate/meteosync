@@ -206,6 +206,103 @@ def vandaag(vs, herkomst, met, laatste_run, ranglijst):
             "betrouwbaarst_30d": beste, "laatste_controle": controle}
 
 
+UUR_HORIZON = (1, 2, 5, 10)   # uurreeksen voor Vergelijk (keuzechips)
+DAG_VENSTER = 60              # dagen terug met een dagbestand
+
+
+def lees_uurmetingen():
+    uur = {}
+    for pad in sorted((DATA / "metingen" / "uur").glob("20??-??.jsonl")):
+        for r in lees_jsonl(pad):
+            uur[d(r["datum"])] = r  # laatste versie telt
+    return uur
+
+
+def uur_voor_dag(rij, doel):
+    """24 uurwaarden (00-01 … 23-24 UTC) uit een modelrun; None bij gaten."""
+    u = rij.get("uur") or {}
+    if "start" not in u:
+        return None
+    start = dt.datetime.fromisoformat(u["start"])
+    k0 = int((dt.datetime.combine(doel, dt.time(1)) - start).total_seconds() // 3600)
+    uit = {}
+    for k in "tpwz":
+        reeks = u.get(k) or []
+        if k0 < 0 or k0 + 24 > len(reeks):
+            uit[k] = None
+            continue
+        v = reeks[k0:k0 + 24]
+        uit[k] = None if None in v else ([round(x / 3600, 2) for x in v] if k == "z" else v)
+    return uit
+
+
+def dagbestanden(met, laatste_run):
+    """data/dag/YYYY-MM-DD.json: meting + voorspellingen per model en dag vooruit."""
+    map_ = DATA / "dag"
+    map_.mkdir(exist_ok=True)
+    uurmet = lees_uurmetingen()
+    eind = max(laatste_run + dt.timedelta(days=1), max(met)) if laatste_run else max(met)
+    begin = max(met) - dt.timedelta(days=DAG_VENSTER - 1)
+    dagen = [begin + dt.timedelta(days=i) for i in range((eind - begin).days + 1)]
+    runs = defaultdict(dict)  # (model, run) -> rij
+    for pad in sorted((DATA / "voorspellingen").glob("20??-??.jsonl")):
+        for r in lees_jsonl(pad):
+            if r["model"] in MODELLEN and d(r["run"]) >= begin - dt.timedelta(days=HORIZON):
+                runs[r["model"]][d(r["run"])] = r
+    lijst = []
+    for doel in dagen:
+        g = met.get(doel)
+        gu = uurmet.get(doel)
+        uit = {"datum": doel.isoformat(),
+               "gemeten": None if not g else {"status": g.get("status"), **{k: g.get(k) for k in VARS},
+                                              "uur": None if not gu else {k: gu.get(k) for k in "tpwz"}},
+               "modellen": {}}
+        for m in MODELLEN:
+            per = {}
+            for h in range(1, HORIZON + 1):
+                rij = runs[m].get(doel - dt.timedelta(days=h))
+                if not rij or doel.isoformat() not in rij.get("dag", {}):
+                    continue
+                e = {"herkomst": rij.get("herkomst", "archief"), **rij["dag"][doel.isoformat()]}
+                if h in UUR_HORIZON:
+                    e["uur"] = uur_voor_dag(rij, doel)
+                per[str(h)] = e
+            if per:
+                uit["modellen"][m] = per
+        if not uit["modellen"] and not g:
+            continue
+        tekst = json.dumps(uit, ensure_ascii=False, separators=(",", ":"))
+        pad = map_ / f"{doel.isoformat()}.json"
+        if not pad.exists() or pad.read_text(encoding="utf-8") != tekst:
+            pad.write_text(tekst, encoding="utf-8")
+        lijst.append(doel.isoformat())
+    for oud in map_.glob("20??-??-??.json"):  # afgeleide bestanden, geen ruwe data
+        if oud.stem not in lijst:
+            oud.unlink()
+    return lijst
+
+
+def trend(vs, met, ranglijst):
+    """MAE per week (dag 1 vooruit, 365 dagen) voor de deelnemers van de jaarvergelijking."""
+    uit = {}
+    eind = max(met)
+    for var in VARS:
+        c = ranglijst["365"]["alle"]["1"][var]
+        if not c or not c.get("samenstelling"):
+            continue
+        deel = c["samenstelling"]
+        weken = defaultdict(list)
+        for x in sorted(met):
+            if (eind - x).days < 365 and met[x].get(var) is not None and \
+                    all(voorspelling(vs, m, x, 1, var) is not None for m in deel):
+                weken[x - dt.timedelta(days=x.weekday())].append(x)
+        ws = sorted(weken)
+        uit[var] = {"weken": [w.isoformat() for w in ws], "dagen": [len(weken[w]) for w in ws],
+                    "mae": {m: [rond(sum(abs(voorspelling(vs, m, x, 1, var) - met[x][var]) for x in weken[w])
+                                     / len(weken[w])) if len(weken[w]) >= 3 else None for w in ws] for m in deel}}
+    return uit
+
+
 def main():
     met = lees_metingen()
     vs, herkomst, laatste_run = lees_voorspellingen()
@@ -237,6 +334,8 @@ def main():
         "vandaag": None,
     }
     uit["vandaag"] = vandaag(vs, herkomst, met, laatste_run, ranglijst)
+    uit["trend_dag1_365d"] = trend(vs, met, ranglijst)
+    uit["dagen"] = dagbestanden(met, laatste_run)
     UIT.write_text(json.dumps(uit, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     c = ranglijst["30"]["alle"]["1"]["tmax"]
     print(f"scores.json: {UIT.stat().st_size // 1024} kB, metingen tot {eind}, "

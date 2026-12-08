@@ -2,11 +2,20 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="description" content="Hoe betrouwbaar zijn weermodellen voor KNMI-station Twente?">
 <title>MeteoSync</title>
-<style>body{font-family:system-ui,sans-serif;background:#F7F5F0;color:#1C1F24;margin:0;display:grid;place-items:center;min-height:100vh}h1{color:#1F3A5F;font-weight:500}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app/icoon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/icoon-180.png">
+<link rel="stylesheet" href="app/tokens.css">
+<link rel="stylesheet" href="app/app.css">
+<script src="app/app.js" defer></script>
 </head>
-<body><main><h1>MeteoSync</h1><p>In opbouw.</p></main></body>
+<body>
+<div class="app" id="app"><noscript>MeteoSync heeft JavaScript nodig.</noscript></div>
+</body>
 </html>

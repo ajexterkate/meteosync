@@ -18,6 +18,8 @@ jobs:
         with: { python-version: "3.12" }
       - name: Portie ophalen
         run: python scripts/fetch.py --inhaal 20
+      - name: Scores
+        run: python scripts/scores.py
       - name: Opslaan
         run: |
           git config user.name "meteosync-bot"
