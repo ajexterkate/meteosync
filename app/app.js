@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.0). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '1.3'; // gelijk houden met ?v= in index.html
+  const VERSIE = '1.4'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -36,6 +36,7 @@
     alert: ['M12 9v4', 'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z', 'M12 16h.01'],
     chart: ['M4 19l16 0', 'M4 15l4 -6l4 2l4 -5l4 4'],
     neer: ['M6 9l6 6l6 -6'],
+    x: ['M18 6l-12 12', 'M6 6l12 12'],
     tmax: ['M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5', 'M8 9l4 0', 'M16 9l6 0', 'M19 6l0 6'],
     tmin: ['M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5', 'M8 9l4 0', 'M16 9l6 0'],
     neerslag: ['M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7', 'M11 13v2m0 3v2m4 -5v2m0 3v2'],
@@ -152,9 +153,20 @@
       const laatst = new Date(String(STATUS.laatste_run || '').replace(/T(\d\d:\d\d)Z$/, 'T$1:00Z'));
       const oud = !isNaN(laatst) && (Date.now() - laatst) > 30 * 3600e3;
       if (oud) tekst = `Gegevens zijn niet bijgewerkt sinds ${fmtStempel(STATUS.laatste_run)}. Je ziet de laatste stand. Het wordt opnieuw geprobeerd.`;
-      else if ((STATUS.meldingen || []).length) tekst = `Niet alle modellen konden worden opgehaald (${STATUS.meldingen.length}). Ontbrekende voorspellingen worden later uit het archief aangevuld.`;
+      else if ((STATUS.meldingen || []).length) {
+        const wie = [...new Set(STATUS.meldingen.map(m => { const x = /^(.+?) (\d{4}-\d{2}-\d{2})/.exec(m); return x ? `${kortNaam(x[1])} (run ${fmtKort(x[2])})` : null; }).filter(Boolean))];
+        tekst = `Nog niet binnen: ${wie.length ? wie.join(', ') : STATUS.meldingen.length + ' voorspelling(en)'}. Dit wordt bij de volgende ophaalronde automatisch opnieuw geprobeerd.`;
+      }
     }
-    return tekst ? el('div', { class: 'melding', role: 'status' }, ico('alert', 'sm'), el('span', null, tekst)) : null;
+    if (!tekst) return null;
+    let weg = null;
+    try { weg = localStorage.getItem('meteosync-melding-weg'); } catch (e) { /* geen opslag */ }
+    if (!FOUT && weg === tekst) return null;  // zelfde melding al weggeklikt; een nieuwe melding verschijnt wel
+    const blok = el('div', { class: 'melding', role: 'status', style: 'align-items:flex-start' }, ico('alert', 'sm'), el('span', { style: 'flex:1' }, tekst),
+      FOUT ? null : el('button', { type: 'button', class: 'sluit', 'aria-label': 'Melding sluiten', title: 'Sluiten', onclick: () => {
+        try { localStorage.setItem('meteosync-melding-weg', tekst); } catch (e) { /* geen opslag */ }
+        blok.remove(); } }, ico('x', 'sm')));
+    return blok;
   }
   function seg(opties, huidig, kies, label) {
     return el('div', { class: 'seg', role: 'group', 'aria-label': label }, opties.map(([w, t]) =>
