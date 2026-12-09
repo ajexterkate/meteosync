@@ -1,7 +1,9 @@
 {
- "laatste_run": "2026-12-08T15:53Z",
- "voorspellingen_toegevoegd": 0,
- "metingen_dag_nieuw": 0,
- "metingen_uur_nieuw": 0,
- "meldingen": []
+ "laatste_run": "2026-12-09T11:31Z",
+ "voorspellingen_toegevoegd": 8,
+ "metingen_dag_nieuw": 1,
+ "metingen_uur_nieuw": 1,
+ "meldingen": [
+  "ICON 2026-12-09: lege reeks"
+ ]
 }
