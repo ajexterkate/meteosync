@@ -12,6 +12,9 @@ Vandaag + Historie aangepast (zie besluit 12 dec): vooruitblik 10 dagen (`vandaa
 ## Huisstijl-update (12 dec, v1.6)
 `app/tokens.css` is gelijk aan design system tokens.json (regel `bron-sha` bovenin; bij huisstijlwijziging opnieuw genereren met het script uit skill `design-system-bijwerken`). Tekst 16px, indrukstaten, tokens voor beweging/lagen.
 
+## Kleurladders (12 dec, v1.7)
+tokens.css opnieuw gegenereerd (bron-sha d5a085ff…): ladders marine/copper/neutral + `shadow-float`; keuzemenu met `shadow-float`. Getest 390/800, alle schermen. Script in skill design-system-bijwerken kent nu ook de familie `shadow`.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
