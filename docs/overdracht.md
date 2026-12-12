@@ -9,6 +9,9 @@ Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tand
 ## Design-/UX-ronde (12 dec, v1.5)
 Vandaag + Historie aangepast (zie besluit 12 dec): vooruitblik 10 dagen (`vandaag.vooruit` in scores.json), patroonanalyse per weertype over 365 dagen, alle tikdoelen ≥ 44 px. Getest met Playwright op 390 px (geen fouten). Volgende: stap 9 controle op telefoon (ook Vergelijk/Ranglijst nog langs de standaard).
 
+## Huisstijl-update (12 dec, v1.6)
+`app/tokens.css` is gelijk aan design system tokens.json (regel `bron-sha` bovenin; bij huisstijlwijziging opnieuw genereren met het script uit skill `design-system-bijwerken`). Tekst 16px, indrukstaten, tokens voor beweging/lagen.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").

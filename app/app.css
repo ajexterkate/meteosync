@@ -1,24 +1,24 @@
 /* MeteoSync – schermen. Alleen tokens uit tokens.css. */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--sand);color:var(--ink);font:400 14px/20px var(--font-sans)}
+body{margin:0;background:var(--sand);color:var(--ink);font:400 16px/24px var(--font-sans)}
 a{color:var(--marine)}
 button,select{font-family:inherit}
 :focus-visible{outline:var(--stroke-focus) solid var(--focus-ring);outline-offset:2px}
 .app{max-width:560px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column;background:var(--sand)}
-.kop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-2) var(--space-3) var(--space-4);background:var(--surface);border-bottom:1px solid var(--line)}
+.kop{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-2) var(--space-3) var(--space-4);background:var(--surface);border-bottom:1px solid var(--line)}
 .logo{width:36px;height:36px;background:var(--marine);border-left:4px solid var(--copper);border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:center;color:var(--surface);flex:none}
 .kop h1{margin:0;font-size:18px;line-height:24px;font-weight:500;color:var(--marine)}
 .icoknop{margin-left:auto;display:flex;width:44px;height:44px;align-items:center;justify-content:center;color:var(--marine);background:none;border:0;cursor:pointer;text-decoration:none}
 main{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4);flex:1}
 .ico{width:20px;height:20px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ico.sm{width:16px;height:16px}
-.nav{position:sticky;bottom:0;z-index:5;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:var(--ink-muted);font-size:11px;font-weight:500}
 .nav a[aria-current="page"]{color:var(--copper-ink)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
 .pad{padding:var(--space-3)}
-.h2{margin:0;font-size:14px;line-height:20px;font-weight:500;color:var(--marine)}
+.h2{margin:0;font-size:16px;line-height:22px;font-weight:500;color:var(--marine)}
 .titel{margin:0;font-size:22px;line-height:28px;font-weight:500;color:var(--marine)}
 .meta{margin:0;font-size:12px;line-height:16px;color:var(--ink-muted)}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -31,7 +31,7 @@ main{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4
 .held .scheid{border-top:1px solid var(--heat-4);padding-top:var(--space-3)}
 .held .beste{margin:2px 0 0;font-size:20px;line-height:26px;font-weight:500;color:var(--copper-light)}
 .seg{display:flex;background:var(--sand-deep);border-radius:var(--radius-md);padding:3px;gap:3px}
-.seg button{flex:1;min-height:44px;border:0;border-radius:var(--radius-sm);background:none;font-size:13px;font-weight:500;color:var(--marine);cursor:pointer}
+.seg button{flex:1;min-height:44px;border:0;border-radius:3px;background:none;font-size:13px;font-weight:500;color:var(--marine);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--marine);color:var(--surface)}
 .chips{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .chip{min-height:44px;padding:0 12px;border:1px solid var(--marine-mid);border-radius:var(--radius-md);background:var(--surface);color:var(--marine);font:500 13px/1 var(--font-sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
@@ -42,7 +42,7 @@ main{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4
 .kiezers{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
 .kiezer{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink-muted)}
 .kiezer select{min-height:44px;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font-size:14px;padding:0 var(--space-2)}
-.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--marine);font:500 14px/20px var(--font-sans);text-decoration:underline;cursor:pointer;text-align:left}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--marine);font:500 16px/22px var(--font-sans);text-decoration:underline;cursor:pointer;text-align:left}
 table{width:100%;border-collapse:collapse}
 td,th{padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
 th{font-size:11px;line-height:14px;font-weight:500;color:var(--ink-muted);text-align:left;vertical-align:bottom}
@@ -51,9 +51,10 @@ th{font-size:11px;line-height:14px;font-weight:500;color:var(--ink-muted);text-a
 .melding{display:flex;gap:var(--space-2);padding:var(--space-3);border-left:3px solid var(--warning);background:var(--warning-tint);color:var(--warning-ink);border-radius:var(--radius-sm);font-size:13px}
 .leeg{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center;padding:var(--space-6) var(--space-4);color:var(--ink-muted)}
 .leeg .ico{width:40px;height:40px;color:var(--marine-mid)}
-.skelet{background:var(--disabled-surface);border-radius:var(--radius-md);height:120px;animation:puls 1.4s ease-in-out infinite}
+.skelet{background:var(--disabled-surface);border-radius:var(--radius-md);height:120px;animation:verschijn 1ms 300ms both,puls 1.4s 300ms var(--ease-in-out) infinite}
 @keyframes puls{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.skelet{animation:none}}
+@keyframes verschijn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.skelet{animation:verschijn 1ms 300ms both}}
 .label{display:inline-block;padding:1px 6px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;background:var(--info-tint);color:var(--marine)}
 .label.ok{background:var(--success-tint);color:var(--success-ink)}
 .top3{display:flex;flex-direction:column;gap:var(--space-2)}
@@ -71,7 +72,7 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 .icoonrij{display:flex;gap:4px}
 .icoonrij button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--marine);cursor:pointer}
 .icoonrij button[aria-pressed="true"]{background:var(--marine);border-color:var(--marine);color:var(--surface)}
-.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;background:var(--surface);border:1px solid var(--control-border);border-radius:var(--radius-md);max-height:60vh;overflow:auto}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:var(--z-dropdown);background:var(--surface);border:1px solid var(--control-border);border-radius:var(--radius-md);max-height:60vh;overflow:auto}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
 .menu button[aria-selected="true"]{background:var(--info-tint);font-weight:500}
 .chips::-webkit-scrollbar{display:none}
@@ -83,7 +84,7 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 .scrollx::-webkit-scrollbar{display:none}
 .scrollx.meer{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
 .dagstrip{display:flex;gap:4px;padding:0 12px 12px}
-.dag{flex:none;width:58px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color 150ms ease-out}
+.dag{flex:none;width:58px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color var(--duration-fast) var(--ease-out)}
 .dag .dn{font-size:11px;font-weight:500;color:var(--ink-muted)}
 .dag .dt{font-size:16px;font-weight:500}
 .dag .dm,.dag .dr{font-size:11px;color:var(--ink-muted)}
@@ -94,6 +95,13 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 .datumlink{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--marine)}
 details.kaart>summary{list-style:none;justify-content:space-between;gap:8px;padding:0 var(--space-3)}
 details.kaart>summary::-webkit-details-marker{display:none}
-details.kaart>summary .ico{transition:transform 250ms ease-out}
+details.kaart>summary .ico{transition:transform var(--duration-base) var(--ease-out)}
 details.kaart[open]>summary .ico{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){details.kaart>summary .ico{transition:none}}
+/* v1.6 – nieuwe huisstijlrichtlijnen: tikfeedback binnen 150 ms (indrukstaat) */
+.seg button,.chip,.icoonrij button,.menu button,a.rij,.lnk,.nav a,.icoknop,details>summary{transition:background-color var(--duration-fast) var(--ease-out);-webkit-tap-highlight-color:transparent}
+.seg button:active,.icoonrij button:active,.chip:active,.menu button:active,a.rij:active,details>summary:active,.icoknop:active,.nav a:active{background:var(--info-tint)}
+.seg button[aria-pressed="true"]:active,.icoonrij button[aria-pressed="true"]:active,.chip[aria-pressed="true"]:active,.dag[aria-pressed="true"]:active{background:var(--marine-active)}
+.lnk:active{color:var(--marine-active)}
+@media (hover:hover){.seg button:not([aria-pressed="true"]):hover,.icoonrij button:not([aria-pressed="true"]):hover,.chip:not([aria-pressed="true"]):hover,.dag:not([aria-pressed="true"]):hover,a.rij:hover{background:var(--sand)}.seg button[aria-pressed="true"]:hover,.icoonrij button[aria-pressed="true"]:hover,.chip[aria-pressed="true"]:hover,.dag[aria-pressed="true"]:hover{background:var(--marine-hover)}}
+@media (prefers-reduced-motion:reduce){.seg button,.chip,.icoonrij button,.menu button,a.rij,.lnk,.nav a,.icoknop,details>summary{transition:none}}

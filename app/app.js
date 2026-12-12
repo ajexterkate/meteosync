@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.0). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '1.5'; // gelijk houden met ?v= in index.html
+  const VERSIE = '1.6'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
