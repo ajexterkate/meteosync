@@ -72,7 +72,7 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 .icoonrij{display:flex;gap:4px}
 .icoonrij button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--surface);color:var(--marine);cursor:pointer}
 .icoonrij button[aria-pressed="true"]{background:var(--marine);border-color:var(--marine);color:var(--surface)}
-.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:var(--z-dropdown);background:var(--surface);border:1px solid var(--control-border);border-radius:var(--radius-md);max-height:60vh;overflow:auto}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:var(--z-dropdown);background:var(--surface);border:1px solid var(--control-border);border-radius:var(--radius-md);box-shadow:var(--shadow-float);max-height:60vh;overflow:auto}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
 .menu button[aria-selected="true"]{background:var(--info-tint);font-weight:500}
 .chips::-webkit-scrollbar{display:none}

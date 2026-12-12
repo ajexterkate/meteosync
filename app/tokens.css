@@ -1,5 +1,5 @@
 /* Arjan Exterkate - tokens voor MeteoSync, gegenereerd uit project/tokens.json. Niet met de hand wijzigen. */
-/* bron-sha: 679f8bd2901d3de2291b3cf22aa004367e2695f05730c11b8dd048d116192b6a */
+/* bron-sha: d5a085ff455a39e6851c02b3ea48bbaf7123d7f9ac45100d8ac0762252bc2c24 */
 @font-face{font-family:Roboto;src:url(fonts/Roboto-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Roboto;src:url(fonts/Roboto-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{
@@ -52,6 +52,32 @@
   --model-jma:#9A7A9A;
   --model-gemiddelde:var(--marine-mid);
   --model-gemeten:var(--ink);
+  --marine-50:var(--info-tint);
+  --marine-100:#D6DDE7;
+  --marine-200:var(--marine-soft);
+  --marine-300:var(--heat-3);
+  --marine-400:var(--marine-mid);
+  --marine-500:var(--heat-4);
+  --marine-600:var(--marine-hover);
+  --marine-700:var(--marine);
+  --marine-800:var(--marine-active);
+  --marine-900:#0E1B2E;
+  --copper-100:var(--copper-tint);
+  --copper-200:#EEC3A2;
+  --copper-300:var(--copper-light);
+  --copper-500:var(--copper);
+  --copper-600:var(--copper-print);
+  --copper-700:var(--copper-ink);
+  --neutral-50:var(--sand);
+  --neutral-100:var(--disabled-surface);
+  --neutral-200:var(--line);
+  --neutral-300:#BEB8AE;
+  --neutral-400:var(--stone);
+  --neutral-500:var(--stone-deep);
+  --neutral-600:var(--ink-muted);
+  --neutral-700:#4D4A45;
+  --neutral-800:#33322F;
+  --neutral-900:var(--ink);
   --space-1:4px;
   --space-2:8px;
   --space-3:12px;
@@ -113,5 +139,6 @@
   --ease-out:cubic-bezier(0.2, 0, 0, 1);
   --ease-in:cubic-bezier(0.4, 0, 1, 1);
   --ease-in-out:cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-float:0 4px 16px rgba(28, 31, 36, 0.10);
   --font-sans:Roboto, system-ui, sans-serif;
 }
