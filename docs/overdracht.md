@@ -6,6 +6,9 @@ Ontwerp goedgekeurd (fase 1–2). Bouwen volgens skill `artefact-bouwmethode`, f
 ## Ontwerp herzien (8 dec)
 Schermen: Vandaag (start), Vergelijk, Ranglijst, Historie; Instellingen via tandwiel. Schetsen: canvas "MeteoSync – schetsen schermen" (https://claude.ai/artifact/3rxmDDF1rsiviyEfixttdt), pagina "Samengevoegd v2". Besluiten 8 dec in `docs/ontwerpbesluiten.md`. Ontwerp is rond; stap 6, 8 en 7 gebouwd (8 dec). Volgende: stap 9 fase 5-controle op telefoon.
 
+## Design-/UX-ronde (12 dec, v1.5)
+Vandaag + Historie aangepast (zie besluit 12 dec): vooruitblik 10 dagen (`vandaag.vooruit` in scores.json), patroonanalyse per weertype over 365 dagen, alle tikdoelen ≥ 44 px. Getest met Playwright op 390 px (geen fouten). Volgende: stap 9 controle op telefoon (ook Vergelijk/Ranglijst nog langs de standaard).
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").

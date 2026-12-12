@@ -201,7 +201,21 @@ def vandaag(vs, herkomst, met, laatste_run, ranglijst):
                     "gemeten": {k: g.get(k) for k in VARS},
                     "modellen": [{"m": m, **{k: voorspelling(vs, m, laatst, 1, k) for k in VARS}}
                                  for m in MODELLEN if vs[m].get((laatst - dt.timedelta(days=1), laatst))]}
+    # vooruitblik: dag 1–10 van de laatste run per model + gemiddelde (v2, scherm Vandaag)
+    datums = [laatste_run + dt.timedelta(days=h) for h in range(1, 11)]
+    vooruit = {"datums": [x.isoformat() for x in datums], "modellen": {}, "gemiddelde": {}}
+    for m in MODELLEN:
+        rij = [vs[m].get((laatste_run, x)) or {} for x in datums]
+        if any(rij):
+            vooruit["modellen"][m] = {k: [w.get(k) for w in rij] for k in VARS}
+    for k in VARS:
+        reeks = []
+        for i in range(10):
+            w = [r[k][i] for r in vooruit["modellen"].values() if r[k][i] is not None]
+            reeks.append(rond(sum(w) / len(w), 1) if len(w) >= MIN_GEMIDDELDE else None)
+        vooruit["gemiddelde"][k] = reeks
     return {"run": laatste_run.isoformat(), "morgen": morgen.isoformat(), "gemiddelde": gem,
+            "vooruit": vooruit,
             "per_model": per_model, "eensgezindheid_tmax": eens,
             "betrouwbaarst_30d": beste, "laatste_controle": controle}
 
