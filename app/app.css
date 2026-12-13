@@ -105,3 +105,28 @@ details.kaart[open]>summary .ico{transform:rotate(180deg)}
 .lnk:active{color:var(--marine-active)}
 @media (hover:hover){.seg button:not([aria-pressed="true"]):hover,.icoonrij button:not([aria-pressed="true"]):hover,.chip:not([aria-pressed="true"]):hover,.dag:not([aria-pressed="true"]):hover,a.rij:hover{background:var(--sand)}.seg button[aria-pressed="true"]:hover,.icoonrij button[aria-pressed="true"]:hover,.chip[aria-pressed="true"]:hover,.dag[aria-pressed="true"]:hover{background:var(--marine-hover)}}
 @media (prefers-reduced-motion:reduce){.seg button,.chip,.icoonrij button,.menu button,a.rij,.lnk,.nav a,.icoknop,details>summary{transition:none}}
+/* v1.8 – Overzicht en beleving: kern eerst, nadruk in grafieken, skeletten in vorm, puls, groeiend element */
+main{font-variant-numeric:tabular-nums}
+.kern{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-3) var(--space-4);display:flex;flex-direction:column;gap:2px}
+.kerngetal{margin:0;font-size:28px;line-height:34px;font-weight:500;color:var(--marine)}
+.tik{animation:tik var(--duration-fast) var(--ease-out)}
+@keyframes tik{from{background-color:var(--info-tint)}}
+.staven{display:flex;flex-direction:column}
+.staafrij{display:grid;grid-template-columns:84px minmax(0,1fr) 76px;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;border-radius:var(--radius-sm);-webkit-tap-highlight-color:transparent;transition:background-color var(--duration-fast) var(--ease-out)}
+.staafrij:active{background:var(--info-tint)}
+@media (hover:hover){.staafrij:hover{background:var(--sand)}}
+.snaam{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snaam.sterk{font-weight:500}
+.sbaan{display:flex;align-items:center;min-height:16px}
+.staaf{display:block;height:14px;transition:width var(--duration-base) var(--ease-out)}
+.staaf.gem{border:1.5px dashed var(--marine-mid)}
+.swaarde{font-size:13px;font-weight:500}
+.nbrij{grid-template-columns:84px minmax(0,1fr)}
+.nbrij .sbaan{font-size:12px;line-height:16px;padding:4px 6px;border-radius:var(--radius-sm)}
+.bedien{display:flex;gap:8px;align-items:flex-end}
+.bedien .kiezer{flex:1;min-width:0}
+.skelet--vorm{background:none;height:auto;display:flex;flex-direction:column;gap:12px;padding:var(--space-3);border:1px solid var(--disabled-surface)}
+.skelet--vorm span{display:block;height:14px;background:var(--disabled-surface);border-radius:var(--radius-sm)}
+::view-transition-group(modelvak){animation-duration:var(--duration-base);animation-timing-function:var(--ease-out)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--duration-fast)}
+@media (prefers-reduced-motion:reduce){.tik,.staafrij{animation:none;transition:none}.staaf{transition:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}}

@@ -60,5 +60,9 @@ tokens.css opnieuw gegenereerd (bron-sha d5a085ff…): ladders marine/copper/neu
 - KNMI TX/TN (continu gemeten) wijken 0,1–0,6 °C af van max/min van uurwaarden → scoren op KNMI-dagwaarden.
 - GFS geeft in december veel te veel zon (verwacht effect in de scores).
 
+## Stand 13 dec (v1.8)
+- Ronde "Overzicht en grafieken": nadruk in grafieken, kern bovenaan per scherm, gesorteerde staven in Ranglijst, voorspelafstand-lijn bovenaan Historie, nieuw Modeldetail (`#model/<naam>`), Zelf vergelijken in Historie/Vergelijk. Besluit: ontwerpbesluiten 13 dec.
+- Getest headless (390 px): alle schermen laden zonder consolefouten; klik ranglijst → modeldetail → terug werkt. Nog te doen: controle op telefoon.
+
 ## Startprompt nieuwe chat (in project MeteoSync)
 > /artefact-bouwmethode Verder met MeteoSync, bouwfase. Lees `meteosync-overdracht.md` in de projectkennis. Koppel de repo ajexterkate/meteosync (push). Doe eerst de controles van stap 4 en 5 (geplande runs 8 dec, aantal dagen per model, uurplanning inhaalslag uitzetten als klaar), daarna stap 6 scoreberekening.

@@ -58,4 +58,5 @@ Kern in één regel: GitHub Actions haalt dagelijks op (0 tokens per dag), GitHu
 <!-- Kort houden: alleen huidige fase + volgende stap. Details: docs/overdracht.md -->
 - Fase: bouwen v1 (stap 1–3 klaar; stap 4–5 controleren).
 - Inhaalslag archief: april–juni 2026 deels binnen; loopt nog.
-- Stap 6, 8 en 7 klaar (8 dec): scores, modelkleuren, webapp v1 in `index.html` + `app/`. Volgende: stap 9 controle op telefoon.
+- Stap 6, 8 en 7 klaar (8 dec): scores, modelkleuren, webapp v1 in `index.html` + `app/`.
+- v1.8 (13 dec): ronde Overzicht en grafieken (nadruk, kern, modeldetail). Volgende: controle op telefoon.
