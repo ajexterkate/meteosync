@@ -18,6 +18,9 @@ tokens.css opnieuw gegenereerd (bron-sha d5a085ff…): ladders marine/copper/neu
 ## Navigatie zoals FitSync (14 dec, v1.9)
 Pil in onderbalk + uitschuifmenu links (Hoe werkt MeteoSync?, Instellingen, versie); tandwiel weg; nieuw scherm `#uitleg`. Getest met Playwright 390/800 (alle schermen, menu met Escape/focus): geen fouten. Open: pil en menu ook in design system (Nav) vastleggen; voorstel drukte Vandaag (5 → 3 blokken) wacht op akkoord.
 
+## Idee eigen verwachting (14 dec, schets)
+Schets op canvas, pagina "Eigen verwachting" (Vandaag met MeteoSync-verwachting, detail "Zo komt de verwachting tot stand", Ranglijst met MeteoSync-rij, toestanden). V5 alle onderdelen, V6 scoren: ja. V4 (gewogen top 3) wacht op akkoord. Nog niet bouwen.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
