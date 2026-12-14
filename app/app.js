@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '1.8'; // gelijk houden met ?v= in index.html
+  const VERSIE = '1.9'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -31,6 +31,8 @@
     historie: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0', 'M12 7v5l3 3'],
     settings: ['M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065', 'M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0'],
     cloud: ['M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'],
+    menu: ['M4 6l16 0', 'M4 12l16 0', 'M4 18l16 0'],
+    info: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0', 'M12 9h.01', 'M11 12h1v4h1'],
     chevron: ['M9 6l6 6l-6 6'], links: ['M15 6l-6 6l6 6'],
     check: ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M9 12l2 2l4 -4'],
     alert: ['M12 9v4', 'M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z', 'M12 16h.01'],
@@ -145,14 +147,36 @@
 
   function kop(titel, sub, terug) {
     return el('header', { class: 'kop' },
-      terug ? el('button', { class: 'icoknop', style: 'margin:0 0 0 -10px', type: 'button', 'aria-label': 'Terug', onclick: () => { if (vanScherm && vanScherm !== 'model') history.back(); else location.hash = '#ranglijst'; } }, ico('links'))
-        : el('div', { class: 'logo', 'aria-hidden': 'true' }, ico('cloud')),
-      el('div', null, el('h1', null, titel), sub ? el('p', { class: 'meta' }, sub) : null),
-      el('a', { class: 'icoknop', href: '#instellingen', 'aria-label': 'Instellingen' }, ico('settings')));
+      terug ? el('button', { class: 'icoknop', style: 'margin:0 0 0 -10px', type: 'button', 'aria-label': 'Terug', onclick: () => { if (vanScherm && vanScherm !== 'model') history.back(); else location.hash = terug; } }, ico('links'))
+        : el('button', { class: 'icoknop', style: 'margin:0 0 0 -10px', type: 'button', 'aria-label': 'Menu', 'aria-haspopup': 'dialog', onclick: e => lade(e.currentTarget) }, ico('menu')),
+      el('div', null, el('h1', null, titel), sub ? el('p', { class: 'meta' }, sub) : null));
+  }
+  // uitschuifmenu links (zoals FitSync): bijzaken die niet in de onderbalk horen
+  function lade(knop) {
+    const nu = route().scherm;
+    const dicht = () => { dim.remove(); paneel.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', toets); if (knop && knop.isConnected) knop.focus(); };
+    const item = (href, i, naam, id) => el('a', { href, 'aria-current': nu === id ? 'page' : 'false', onclick: dicht }, ico(i), naam);
+    const dim = el('div', { class: 'dim', 'aria-hidden': 'true', onclick: dicht });
+    const paneel = el('nav', { class: 'lade', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
+      el('p', { class: 'titel' }, 'MeteoSync'),
+      item('#uitleg', 'info', 'Hoe werkt MeteoSync?', 'uitleg'),
+      item('#instellingen', 'settings', 'Instellingen', 'instellingen'),
+      el('p', { class: 'voet' }, (S ? 'Bijgewerkt ' + fmtStempel(S.berekend) + ' · ' : '') + 'versie ' + VERSIE));
+    function toets(e) {
+      if (e.key === 'Escape') return dicht();
+      if (e.key !== 'Tab') return;
+      const f = paneel.querySelectorAll('a'), eerste = f[0], laatste = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
+      else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+    }
+    document.body.append(dim, paneel);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', toets);
+    paneel.querySelector('a').focus();
   }
   function nav(actief) {
     return el('nav', { class: 'nav', 'aria-label': 'Schermen' }, SCHERMEN.map(([id, naam, i]) =>
-      el('a', { href: '#' + id, 'aria-current': id === actief ? 'page' : 'false' }, ico(i), naam)));
+      el('a', { href: '#' + id, 'aria-current': id === actief ? 'page' : 'false' }, el('span', { class: 'pil' }, ico(i)), naam)));
   }
   function statusMelding() {
     let tekst = null;
@@ -287,17 +311,17 @@
   function toon() {
     const { scherm, arg } = route();
     root.replaceChildren();
-    const titels = { vandaag: 'MeteoSync', vergelijk: 'Vergelijk', ranglijst: 'Ranglijst', historie: 'Historie', instellingen: 'Instellingen', model: kortNaam(decodeURIComponent(arg || '')) || 'Model' };
-    const subs = { vandaag: 'KNMI Twente · ' + fmtLang(vandaagIso()), vergelijk: 'Voorspelling naast meting', ranglijst: 'Wie zat het dichtst bij?', historie: 'Hoe goed waren de modellen?', instellingen: 'MeteoSync', model: 'Hoe betrouwbaar is dit model?' };
+    const titels = { vandaag: 'MeteoSync', vergelijk: 'Vergelijk', ranglijst: 'Ranglijst', historie: 'Historie', instellingen: 'Instellingen', uitleg: 'Hoe werkt MeteoSync?', model: kortNaam(decodeURIComponent(arg || '')) || 'Model' };
+    const subs = { vandaag: 'KNMI Twente · ' + fmtLang(vandaagIso()), vergelijk: 'Voorspelling naast meting', ranglijst: 'Wie zat het dichtst bij?', historie: 'Hoe goed waren de modellen?', instellingen: 'Modellen en weergave', uitleg: 'Scores en bronnen', model: 'Hoe betrouwbaar is dit model?' };
     const s = titels[scherm] ? scherm : 'vandaag';
-    root.append(kop(titels[s], subs[s], s === 'model'));
+    root.append(kop(titels[s], subs[s], s === 'model' ? '#ranglijst' : s === 'instellingen' || s === 'uitleg' ? '#vandaag' : null));
     const main = el('main', { id: 'inhoud' });
     root.append(main);
     const m = statusMelding();
     if (m) main.append(m);
     if (!S && !FOUT) main.append(skelet('kern'), skelet('staven'));
-    else if (S) ({ vandaag, vergelijk, ranglijst, historie, instellingen, model })[s](main, arg);
-    root.append(nav(s === 'instellingen' ? null : s === 'model' ? 'ranglijst' : s));
+    else if (S) ({ vandaag, vergelijk, ranglijst, historie, instellingen, uitleg: hoeWerkt, model })[s](main, arg);
+    root.append(nav(s === 'instellingen' || s === 'uitleg' ? null : s === 'model' ? 'ranglijst' : s));
     document.title = s === 'vandaag' ? 'MeteoSync' : titels[s] + ' · MeteoSync';
   }
 
@@ -936,8 +960,13 @@
         el('div', null, el('p', { class: 'meta', style: 'margin-bottom:6px' }, 'Periode'), seg([['30', '30 dagen'], ['90', '90 dagen'], ['365', '365 dagen']], inst.periode, w => { inst.periode = w; staat.ranglijst.p = staat.historie.p = null; bewaar(); toon(); }, 'Standaardperiode')),
         kiezer('Dag vooruit', Array.from({ length: 10 }, (_, k) => [String(k + 1), `Dag ${k + 1}`]), inst.dag, w => { inst.dag = w; staat.ranglijst.h = null; bewaar(); toon(); }),
         el('div', null, el('p', { class: 'meta', style: 'margin-bottom:6px' }, 'Wind tonen in'), seg([['ms', 'm/s'], ['kmh', 'km/u'], ['bft', 'Beaufort']], inst.wind, w => { inst.wind = w; bewaar(); toon(); }, 'Windeenheid')),
-        el('p', { class: 'meta' }, 'Temperatuur in °C, regen in mm, zon in uren. Bij Beaufort staan afwijkingen in m/s.')),
-      uitleg(),
+        el('p', { class: 'meta' }, 'Temperatuur in °C, regen in mm, zon in uren. Bij Beaufort staan afwijkingen in m/s.')));
+  }
+
+  // Hoe werkt MeteoSync? (via het uitschuifmenu)
+  function hoeWerkt(main) {
+    const u = uitleg(); u.open = true;
+    main.append(u,
       el('section', { class: 'card pad' }, el('h2', { class: 'h2' }, 'Bronnen'),
         el('p', { style: 'margin:6px 0 0' }, 'Voorspellingen: Open-Meteo (9 modellen, run 00 UTC). Metingen: KNMI-station Twente (290). Voorlopige metingen worden later definitief; scores worden bij elke run opnieuw berekend.'),
         el('p', { class: 'meta', style: 'margin-top:6px' }, `App-versie ${VERSIE} · scores berekend ${fmtStempel(S.berekend)}`)));

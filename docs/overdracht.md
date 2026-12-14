@@ -15,6 +15,9 @@ Vandaag + Historie aangepast (zie besluit 12 dec): vooruitblik 10 dagen (`vandaa
 ## Kleurladders (12 dec, v1.7)
 tokens.css opnieuw gegenereerd (bron-sha d5a085ff…): ladders marine/copper/neutral + `shadow-float`; keuzemenu met `shadow-float`. Getest 390/800, alle schermen. Script in skill design-system-bijwerken kent nu ook de familie `shadow`.
 
+## Navigatie zoals FitSync (14 dec, v1.9)
+Pil in onderbalk + uitschuifmenu links (Hoe werkt MeteoSync?, Instellingen, versie); tandwiel weg; nieuw scherm `#uitleg`. Getest met Playwright 390/800 (alle schermen, menu met Escape/focus): geen fouten. Open: pil en menu ook in design system (Nav) vastleggen; voorstel drukte Vandaag (5 → 3 blokken) wacht op akkoord.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
