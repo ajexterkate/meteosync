@@ -145,3 +145,11 @@ main{font-variant-numeric:tabular-nums}
 @keyframes inschuif{from{transform:translateX(-100%)}}
 @keyframes vervaag{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.dim,.lade{animation:none}.nav .pil{transition:none}}
+.held .zin{margin:0;font-size:16px;line-height:22px}
+.held .beste-in{font-weight:500;color:var(--copper-light)}
+.dag .bb{position:relative;width:8px;height:48px;margin:2px 0}
+.dag .br{position:absolute;left:1px;width:6px;border-radius:3px;background:var(--marine-soft)}
+.dag .bg{position:absolute;left:-2px;width:12px;height:2px;margin-bottom:-1px;background:var(--marine)}
+.dag[aria-pressed="true"] .br{background:var(--heat-3)}
+.dag[aria-pressed="true"] .bg{background:var(--surface)}
+.rijknop{width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:44px}

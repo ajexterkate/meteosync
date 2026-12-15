@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '1.9'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.0'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -133,7 +133,7 @@
   // ---------- opbouw scherm ----------
   const SCHERMEN = [['vandaag', 'Vandaag', 'home'], ['vergelijk', 'Vergelijk', 'vergelijk'], ['ranglijst', 'Ranglijst', 'ranglijst'], ['historie', 'Historie', 'historie']];
   const root = document.getElementById('app');
-  let staat = { vergelijk: { dag: null, h: '1', var: 't', aan: null, focus: null, vol: false }, ranglijst: { p: null, h: null, v: 'tmax', f: 'alle', s: 'alle', alles: false, breed: null, laatst: null }, historie: { p: null, v: 'tmax', gm: null, gw: 'afw', gn: 14, openH: false, af: null, vol: false }, vandaag: { alles: false, i: 0, scroll: 0 }, puls: null };
+  let staat = { vergelijk: { dag: null, h: '1', var: 't', aan: null, focus: null, vol: false }, ranglijst: { p: null, h: null, v: 'tmax', f: 'alle', s: 'alle', alles: false, breed: null, laatst: null }, historie: { p: null, v: 'tmax', gm: null, gw: 'afw', gn: 14, openH: false, af: null, vol: false }, vandaag: { alles: false, i: 0, scroll: 0, open: false }, puls: null };
 
   function route() { const h = (location.hash || '#vandaag').slice(1).split('/'); return { scherm: h[0] || 'vandaag', arg: h[1] }; }
   // hetzelfde element groeit: ranglijstregel ↔ modeldetail (View Transitions; zonder ondersteuning direct)
@@ -314,7 +314,8 @@
     const titels = { vandaag: 'MeteoSync', vergelijk: 'Vergelijk', ranglijst: 'Ranglijst', historie: 'Historie', instellingen: 'Instellingen', uitleg: 'Hoe werkt MeteoSync?', model: kortNaam(decodeURIComponent(arg || '')) || 'Model' };
     const subs = { vandaag: 'KNMI Twente · ' + fmtLang(vandaagIso()), vergelijk: 'Voorspelling naast meting', ranglijst: 'Wie zat het dichtst bij?', historie: 'Hoe goed waren de modellen?', instellingen: 'Modellen en weergave', uitleg: 'Scores en bronnen', model: 'Hoe betrouwbaar is dit model?' };
     const s = titels[scherm] ? scherm : 'vandaag';
-    root.append(kop(titels[s], subs[s], s === 'model' ? '#ranglijst' : s === 'instellingen' || s === 'uitleg' ? '#vandaag' : null));
+    const hSub = s === 'historie' && SUBH[arg] ? SUBH[arg] : null;
+    root.append(kop(hSub || titels[s], hSub ? 'Historie' : subs[s], hSub ? '#historie' : s === 'model' ? '#ranglijst' : s === 'instellingen' || s === 'uitleg' ? '#vandaag' : null));
     const main = el('main', { id: 'inhoud' });
     root.append(main);
     const m = statusMelding();
@@ -350,6 +351,13 @@
     const beste = modellenZonderGem(c)[0];
     const minDagen = S.min_dagen || 20;
 
+    // samenvattingszin (zoals CARROT: eerst het antwoord in gewone taal)
+    const zin = {};
+    zin.weer = g.neerslag != null && g.neerslag >= 1 ? `Regen, ${getal(g.neerslag)} mm.` : g.zon != null && g.zon >= 5 ? 'Droog en zonnig.' : g.neerslag != null ? 'Droog, weinig zon.' : '';
+    if (metT.length >= 2) {
+      const tx = metT.map(r => r.tmax), lo = Math.min(...tx), hi = Math.max(...tx), spr = hi - lo;
+      zin.eens = `De modellen zijn het ${spr <= 1.5 ? 'goed eens' : spr <= 3 ? 'redelijk eens' : 'niet eens'} (${getal(lo, 0)} tot ${getal(hi, 0)}°).`;
+    }
     // held
     const naam = dagNaam(d);
     const oudeRun = v.run < plusDag(vandaagIso(), -1) ? `Uit de run van ${fmtKort(v.run)}` : v.run < vandaagIso() ? 'Uit de run van gisteren · nieuwe run na 11:00' : null;
@@ -366,27 +374,27 @@
         el('span', null, 'Regen ' + (g.neerslag != null ? getal(g.neerslag) + ' mm' : 'n.b.')),
         el('span', null, 'Wind ' + windWaarde(g.wind)),
         el('span', null, 'Zon ' + (g.zon != null ? getal(g.zon, 1) + ' uur' : 'n.b.'))),
-      beste ? el('div', { class: 'scheid' },
-        el('p', { class: 'zacht', style: 'margin:0;font-size:12px' }, `Betrouwbaarste model voor max-temp, ${h} ${h === 1 ? 'dag' : 'dagen'} vooruit`),
-        c.weinig
-          ? el('p', { style: 'margin:2px 0 0;font-size:15px;font-weight:500' }, beste.m, ' ', el('span', { class: 'label' }, 'voorlopig'))
-          : el('p', { class: 'beste' }, beste.m),
-        el('p', { style: 'margin:0;font-size:13px' }, `Laatste 30 dagen ${getal(beste.mae)} °C ernaast · ${getal(beste.binnen, 0)}% binnen 1 °C`),
-        c.weinig ? el('p', { class: 'zacht', style: 'margin:2px 0 0;font-size:12px' }, `Nog weinig data: ${c.dagen} van ${minDagen} vergelijkingsdagen`) : null)
-        : el('p', { class: 'zacht scheid', style: 'margin:0;font-size:12px' }, `Nog geen betrouwbaarste model voor ${h} dagen vooruit`)));
+      el('p', { class: 'zin scheid' }, zin.weer, zin.eens ? ' ' + zin.eens : '',
+        beste ? [' ', el('b', { class: 'beste-in' }, beste.m), ` is het betrouwbaarst ${h === 1 ? 'voor morgen' : h + ' dagen vooruit'}.`, c.weinig ? el('span', { class: 'label', style: 'margin-left:6px' }, 'voorlopig') : null] : '')));
 
     // vooruitblik
     if (V) {
+      const spreid = V.datums.map((x, k) => { const a = MOD.map(m => V.modellen[m] ? V.modellen[m].tmax[k] : null).filter(w => w != null); return a.length >= 2 ? [Math.min(...a), Math.max(...a)] : null; });
+      const alle = spreid.filter(Boolean).flat().concat(V.gemiddelde.tmax.filter(w => w != null));
+      const sLo = Math.min(...alle), sHi = Math.max(...alle), pc = w => ((w - sLo) / ((sHi - sLo) || 1) * 100).toFixed(1);
       const strip = el('div', { class: 'dagstrip scrollx', role: 'group', 'aria-label': 'Kies een dag' }, V.datums.map((x, k) => {
-        const tx = V.gemiddelde.tmax[k], tn = V.gemiddelde.tmin[k], rr = V.gemiddelde.neerslag[k];
+        const tx = V.gemiddelde.tmax[k], tn = V.gemiddelde.tmin[k], rr = V.gemiddelde.neerslag[k], sp = spreid[k];
         return el('button', { type: 'button', class: 'dag', 'aria-pressed': String(k === i), onclick: () => { st.i = k; st.scroll = strip.scrollLeft; toon(); } },
           el('span', { class: 'dn' }, dagNaam(x) || fmtKort(x).split(' ')[0]),
           el('span', { class: 'dt' }, tx != null ? getal(tx, 0) + '°' : '–'),
+          el('span', { class: 'bb', title: sp ? `Modellen: ${getal(sp[0], 0)} tot ${getal(sp[1], 0)}°` : 'Te weinig modellen', 'aria-label': sp ? `modellen ${getal(sp[0], 0)} tot ${getal(sp[1], 0)} graden` : null },
+            sp ? el('span', { class: 'br', style: `bottom:${pc(sp[0])}%;height:${Math.max(4, pc(sp[1]) - pc(sp[0]))}%` }) : null,
+            tx != null ? el('span', { class: 'bg', style: `bottom:${pc(tx)}%` }) : null),
           el('span', { class: 'dm' }, tn != null ? getal(tn, 0) + '°' : '–'),
           el('span', { class: 'dr' }, rr != null ? getal(rr, rr < 10 ? 1 : 0) + ' mm' : ''));
       }));
       main.append(el('section', { class: 'card', 'aria-label': 'Komende 10 dagen' },
-        el('div', { style: 'display:flex;justify-content:space-between;padding:10px 12px 6px' }, el('h2', { class: 'h2' }, 'Komende 10 dagen'), el('span', { class: 'meta' }, 'gemiddelde van de modellen')),
+        el('div', { style: 'display:flex;justify-content:space-between;padding:10px 12px 6px' }, el('h2', { class: 'h2' }, 'Komende 10 dagen'), el('span', { class: 'meta' }, 'balkje = spreiding modellen')),
         strip));
       requestAnimationFrame(() => { strip.scrollLeft = st.scroll || 0; schaduwRand(strip); });
     }
@@ -395,6 +403,11 @@
     const heeftDag = d <= v.morgen;  // dagbestand voor Vergelijk bestaat t/m morgen
     let getoond = st.alles ? rijen.filter(r => !r.ontbreekt) : rijen.filter(r => inst.modellen.includes(r.m));
     if (!st.alles && beste && !getoond.some(r => r.m === beste.m)) getoond = rijen.filter(r => r.m === beste.m).concat(getoond);
+    if (!st.open) {
+      main.append(el('section', { class: 'card' }, el('button', { type: 'button', class: 'rij rijknop', 'aria-expanded': 'false', onclick: () => { st.open = true; toon(); } },
+        el('span', { class: 'naam' }, `Per model, ${(naam || fmtKort(d)).toLowerCase()}`), ico('neer', 'sm'))), bronRegel());
+      return;
+    }
     const kaart = el('section', { class: 'card', 'aria-label': 'Modellen' },
       el('div', { style: 'display:flex;justify-content:space-between;padding:10px 12px' },
         el('h2', { class: 'h2' }, 'Wat zeggen de modellen?'), el('span', { class: 'meta' }, (naam || fmtKort(d)) + ' · max · min')));
@@ -414,37 +427,10 @@
     if (st.alles && ontbreekt.length) kaart.append(el('p', { class: 'meta', style: 'padding:8px 12px' }, 'Nog niet binnen: ' + ontbreekt.join(', ')));
     kaart.append(el('div', { style: 'padding:0 12px;border-top:1px solid var(--line)' },
       el('button', { class: 'lnk', type: 'button', onclick: () => { st.alles = !st.alles; toon(); } },
-        st.alles ? 'Alleen mijn modellen' : `Alle ${rijen.filter(r => !r.ontbreekt).length} modellen en het gemiddelde`)));
+        st.alles ? 'Alleen mijn modellen' : `Alle ${rijen.filter(r => !r.ontbreekt).length} modellen en het gemiddelde`),
+      el('button', { class: 'lnk', type: 'button', style: 'margin-left:16px', onclick: () => { st.open = false; toon(); } }, 'Inklappen')));
     main.append(kaart);
 
-    // eensgezindheid (voor de gekozen dag)
-    if (metT.length >= 2) {
-      const srt = [...metT].sort((a, b) => a.tmax - b.tmax), lo = srt[0], hi = srt[srt.length - 1], spr = hi.tmax - lo.tmax;
-      const oordeel = spr <= 1.5 ? 'goed eens' : spr <= 3 ? 'redelijk eens' : 'niet eens';
-      const W = 320, x = t => 16 + (spr ? (t - lo.tmax) / spr : 0.5) * (W - 32);
-      const fm = beste && metT.find(r => r.m === beste.m), rest = metT.filter(r => r !== fm);
-      main.append(el('section', { class: 'card pad', 'aria-label': 'Eensgezindheid' },
-        el('h2', { class: 'h2' }, 'Zijn de modellen het eens?'),
-        el('p', { style: 'margin:6px 0 0' }, `Max-temp loopt uiteen van ${getal(lo.tmax)} tot ${getal(hi.tmax)} °C: ${oordeel}.`),
-        svg('svg', { class: 'grafiek', viewBox: `0 0 ${W} 58`, role: 'img', 'aria-label': `Spreiding max-temp: ${getal(lo.tmax)} tot ${getal(hi.tmax)} °C over ${metT.length} modellen` + (fm ? `; betrouwbaarste model ${fm.m}: ${getal(fm.tmax)} °C` : '') },
-          svg('line', { x1: 16, x2: W - 16, y1: 28, y2: 28, stroke: 'var(--line)', 'stroke-width': 2 }),
-          rest.map(r => svg('circle', { cx: x(r.tmax), cy: 28, r: 6, fill: 'var(--stone)', stroke: 'var(--surface)', 'stroke-width': 1.5 }, svg('title', null, `${r.m}: ${getal(r.tmax)} °C`))),
-          fm ? svg('circle', { cx: x(fm.tmax), cy: 28, r: 7, fill: kleur(fm.m), stroke: 'var(--surface)', 'stroke-width': 1.5 }, svg('title', null, `${fm.m}: ${getal(fm.tmax)} °C`)) : null,
-          fm ? svg('text', { x: Math.min(W - 60, Math.max(60, x(fm.tmax))), y: 12, class: 'waarde', 'text-anchor': 'middle', style: 'fill:' + labelKleur(fm.m) }, `${kortNaam(fm.m)} ${getal(fm.tmax)} °C`) : null,
-          svg('text', { x: 16, y: 54, class: 'as' }, `${getal(lo.tmax)} °C · ${kortNaam(lo.m)}`),
-          svg('text', { x: W - 16, y: 54, class: 'as', 'text-anchor': 'end' }, `${kortNaam(hi.m)} · ${getal(hi.tmax)} °C`)),
-        el('p', { class: 'meta' }, (fm ? 'In kleur: het betrouwbaarste model · grijs: de andere modellen. ' : '') + 'Eens zijn betekent niet automatisch dat het klopt.')));
-    }
-
-    // laatste controle
-    const lc = v.laatste_controle;
-    if (lc && lc.gemeten && lc.gemeten.tmax != null) {
-      const fouten = lc.modellen.filter(r => r.tmax != null).map(r => ({ m: r.m, f: Math.abs(r.tmax - lc.gemeten.tmax) })).sort((a, b) => a.f - b.f);
-      main.append(el('section', { class: 'card pad', 'aria-label': 'Laatste controle' },
-        el('p', { style: 'margin:0' }, el('b', { style: 'font-weight:500' }, `Laatste controle ${fmtKort(lc.datum)}: `),
-          fouten.length ? `${fouten[0].m} zat het dichtst bij (${getal(fouten[0].f)} °C ernaast bij max-temp ${getal(lc.gemeten.tmax)} °C).` : 'geen voorspellingen voor deze dag.'),
-        el('a', { href: '#vergelijk/' + lc.datum, class: 'lnk', style: 'display:inline-flex;align-items:center' }, 'Bekijk deze dag')));
-    }
     main.append(bronRegel());
   }
 
@@ -596,7 +582,7 @@
       const fmt = r => hoofd === 'goed' ? `${getal(r.goed, 0)}% nat/droog goed` : `${waarde(st.v, r.mae, true)} ernaast`;
       const best = modellenZonderGem(c)[0];
       main.append(kern(`Betrouwbaarst nu · ${VAR[st.v].naam.toLowerCase()} · dag ${st.h} vooruit${filterTekst ? ' · ' + filterTekst : ''}`,
-        best ? best.m : 'n.b.', best ? `${fmt(best)} · laatste ${st.p} dagen` : null, { puls, label: c.weinig ? 'voorlopig' : null }), bronRegel());
+        best ? best.m : 'n.b.', best ? `Gemiddeld ${fmt(best)} over de laatste ${st.p} dagen.` : null, { puls, label: c.weinig ? 'voorlopig' : null }), bronRegel());
       const kaart = el('section', { class: 'card pad', 'aria-label': 'Ranglijst', style: 'display:flex;flex-direction:column;gap:8px' },
         el('div', null, el('h2', { class: 'h2' }, hoofd === 'goed' ? 'Nat of droog goed voorspeld' : 'Gemiddeld ernaast'),
           el('p', { class: 'meta' }, `${hoofd === 'goed' ? 'langer is beter' : 'korter is beter'} · ${c.dagen} vergelijkingsdagen · alleen dagen met alle deelnemende modellen${c.weinig ? ' · nog weinig data, cijfers onder voorbehoud' : ''} · tik een model voor details`)),
@@ -605,7 +591,8 @@
       kaart.append(el('button', { class: 'lnk', type: 'button', onclick: () => { st.alles = !st.alles; toon(); } }, st.alles ? 'Minder cijfers' : 'Alle cijfers ›'));
       main.append(kaart);
     }
-    // beste per weervariabele
+    // beste per weervariabele (achter een rij)
+    if (!st.pv) { main.append(el('section', { class: 'card' }, el('button', { type: 'button', class: 'rij rijknop', 'aria-expanded': 'false', onclick: () => { st.pv = true; toon(); } }, el('span', { class: 'naam' }, 'Betrouwbaarst per weervariabele'), ico('neer', 'sm'))), uitleg()); return; }
     const kaart2 = el('section', { class: 'card', 'aria-label': 'Beste per weervariabele' },
       el('div', { style: 'padding:10px 12px' }, el('h2', { class: 'h2' }, 'Betrouwbaarst per weervariabele'), el('p', { class: 'meta' }, `Dag ${st.h} vooruit · laatste ${st.p} dagen${st.f !== 'alle' ? ' · ' + FILTER[st.f].toLowerCase() : ''}`)));
     const besten = [];
@@ -714,13 +701,28 @@
 
   // ---------- Historie ----------
   const maandag = s => plusDag(s, -((datum(s).getUTCDay() + 6) % 7));
-  function historie(main) {
+  const SUBH = { trend: 'Trend per week', geschiedenis: 'Voorspelgeschiedenis', afwijkingen: 'Vaste afwijkingen', weertype: 'Per weertype' };
+  function historieRijen() {
+    const kaart = el('section', { class: 'card', 'aria-label': 'Meer in Historie' },
+      Object.entries(SUBH).map(([id, t]) => el('a', { class: 'rij', href: '#historie/' + id }, el('span', { class: 'naam' }, t), ico('chevron', 'sm'))));
+    const lc = S.vandaag && S.vandaag.laatste_controle;
+    if (lc && lc.gemeten && lc.gemeten.tmax != null) {
+      const f = lc.modellen.filter(r => r.tmax != null).map(r => ({ m: r.m, f: Math.abs(r.tmax - lc.gemeten.tmax) })).sort((a, b) => a.f - b.f)[0];
+      kaart.append(el('a', { class: 'rij', href: '#vergelijk/' + lc.datum },
+        el('span', { class: 'naam' }, `Laatste controle ${fmtKort(lc.datum)}`, el('span', { class: 'meta', style: 'display:block' }, f ? `${kortNaam(f.m)} zat het dichtst bij: ${getal(f.f)} °C ernaast bij max ${getal(lc.gemeten.tmax)} °C` : 'Geen voorspellingen voor deze dag')),
+        ico('chevron', 'sm')));
+    }
+    return kaart;
+  }
+  function historie(main, arg) {
+    const sub = SUBH[arg] ? arg : null;
     const st = staat.historie;
     st.p = st.p || inst.periode;
     const puls = staat.puls === 'historie'; staat.puls = null;
-    main.append(seg([['30', '30 dagen'], ['90', '90 dagen'], ['365', '365 dagen']], st.p, w => { if (w !== st.p) staat.puls = 'historie'; st.p = w; toon(); }, 'Periode'),
-      varRij(st.v, w => { st.v = w; st.gm = null; st.menu = false; toon(); }));
-    main.append(afstandKaart(st, puls), bronRegel());
+    if (!sub || sub === 'trend' || sub === 'afwijkingen') main.append(seg([['30', '30 dagen'], ['90', '90 dagen'], ['365', '365 dagen']], st.p, w => { if (w !== st.p) staat.puls = 'historie'; st.p = w; toon(); }, 'Periode'));
+    main.append(varRij(st.v, w => { st.v = w; st.gm = null; st.menu = false; toon(); }));
+    if (!sub) { main.append(afstandKaart(st, puls), historieRijen(), bronRegel()); return; }
+    if (sub === 'trend') {
     // trend per week, op een doorlopende weekas (gaten blijven zichtbaar)
     const t = (S.trend_dag1_365d || {})[st.v];
     const kaartT = el('section', { class: 'card pad', 'aria-label': 'Trend' });
@@ -740,7 +742,10 @@
       kaartT.append(el('p', { class: 'meta' }, 'Lijnen: je modellen uit Instellingen (max. 4) · onderbroken lijn = week zonder genoeg metingen.'));
     }
     main.append(kaartT);
-    main.append(voorspelGeschiedenis());
+    return;
+    }
+    if (sub === 'geschiedenis') { main.append(voorspelGeschiedenis()); return; }
+    if (sub === 'afwijkingen') {
     // vaste afwijkingen
     const af = [];
     for (const v of Object.keys(VAR)) {
@@ -770,6 +775,8 @@
             el('div', { style: `position:absolute;top:1px;height:6px;background:var(--stone-deep);${a.b >= 0 ? 'left:50%' : 'right:50%'};width:${breed}%` }))));
       }
       main.append(kaartA);
+    }
+    return;
     }
     // per weertype: altijd 365 dagen (extreem weer is zeldzaam), tik voor beste model per afstand
     const metData = [], zonder = [];
