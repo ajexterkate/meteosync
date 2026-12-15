@@ -72,3 +72,6 @@ Schets op canvas, pagina "Eigen verwachting" (Vandaag met MeteoSync-verwachting,
 
 ## Startprompt nieuwe chat (in project MeteoSync)
 > /artefact-bouwmethode Verder met MeteoSync, bouwfase. Lees `meteosync-overdracht.md` in de projectkennis. Koppel de repo ajexterkate/meteosync (push). Doe eerst de controles van stap 4 en 5 (geplande runs 8 dec, aantal dagen per model, uurplanning inhaalslag uitzetten als klaar), daarna stap 6 scoreberekening.
+
+## Eenvoud naar voorbeeld CARROT (15 dec, schetsen)
+Arjan koos voor Vandaag schets C (zie besluit 15 dec). Schetsen van alle schermen: artefact "MeteoSync – schetsen eenvoud" (https://claude.ai/artifact/PjFVdyvbDKGoYeJPqyjT8j). Open: akkoord op Vergelijk/Ranglijst/Historie (zin bovenaan, één grafiek, verdieping als rijen met pijl; voorspelgeschiedenis dan ingeklapt). Nog niet bouwen.
