@@ -166,3 +166,4 @@ main{font-variant-numeric:tabular-nums}
 .dag2 .bb{position:relative;width:8px;height:72px;margin:4px 0}
 .dag2 .br{position:absolute;left:1px;width:6px;border-radius:3px;background:var(--marine-soft)}
 .dag2 .bg{position:absolute;left:-3px;width:14px;height:3px;margin-bottom:-1px;background:var(--marine)}
+.kernzin{margin:0;font-size:16px;line-height:22px;color:var(--ink)}
