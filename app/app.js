@@ -379,7 +379,7 @@
     const terug = iVd >= 0 && i !== iVd ? el('button', { type: 'button', class: 'chip', onclick: () => { st.i = iVd; toon(); } }, ico('links', 'sm'), 'Vandaag') : null;
     const info = el('button', { type: 'button', class: 'infoknop', 'aria-label': 'Waarom deze verwachting?', onclick: e => waarom(e.currentTarget) }, ico('info'));
     main.append(el('section', { class: 'held3', 'aria-label': 'Onze verwachting' }, groot,
-      el('p', { class: 'meta hk' }, (naam ? naam + ' · ' : '') + fmtLang(d), terug), info,
+      el('p', { class: 'meta hk' }, el('span', { class: 'hkt' }, (naam ? naam + ' · ' : '') + fmtLang(d)), terug), info,
       el('p', { class: 'temp' }, el('b', null, g.tmax != null ? getal(g.tmax, 0) + '°' : 'n.b.'), el('small', null, g.tmin != null ? getal(g.tmin, 0) + '°' : 'n.b.'), regen ? el('span', { class: 'regen' }, regen) : null),
       zin ? el('p', { class: 'zin' }, zin) : null));
 

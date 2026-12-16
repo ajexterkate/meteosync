@@ -200,3 +200,10 @@ main{font-variant-numeric:tabular-nums}
 .knop{min-height:48px;border:0;border-radius:var(--radius-md);background:var(--marine);color:var(--surface);font:500 16px/1 var(--font-sans);cursor:pointer}
 .knop:active{background:var(--marine-800,var(--marine))}
 .knop:disabled{opacity:.6;cursor:default}
+/* v2.4: bovenblok vaste hoogte, verspringt niet bij wisselen van dag */
+.held3 .hk{min-height:32px}
+.held3 .zin{min-height:44px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.held3 .temp{white-space:nowrap;flex-wrap:nowrap}
+.held3 .hk{flex-wrap:nowrap;white-space:nowrap}
+.held3 .hk .chip{flex-shrink:0}
+.held3 .hkt{overflow:hidden;text-overflow:ellipsis}
