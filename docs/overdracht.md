@@ -24,6 +24,9 @@ Schets op canvas, pagina "Eigen verwachting" (Vandaag met MeteoSync-verwachting,
 ## Vandaag v2.1 eenvoudiger (16 dec, schets)
 Bovenblok klein met eigen verwachting (mm + kans), 10 dagen met neerslagstaafje/mm/kans, beste model naar Ranglijst + ⓘ. Schets bovenaan https://claude.ai/artifact/PjFVdyvbDKGoYeJPqyjT8j, besluit 16 dec. Poorttoets gedaan. Gekozen: koper op gekozen dag (variant D), kans op regen uit ECMWF-ensemble. **Gebouwd als app-versie 2.3 (16 dec)**: `fetch.py` haalt dagelijks `ecmwf_ifs025` (51 leden) via de Ensemble API → `data/kans/YYYY-MM.jsonl` (kans = deel leden ≥ 0,2 mm, dagdeel NL-tijd); `scores.py` zet `vooruit.kans`/`dagdeel` en laat de 10 dagen bij vandaag beginnen (per dag de nieuwste run); app: bovenblok `.held3`, ⓘ-onderblad `.blad`, regen in strip. Getest met Playwright 390 px (tik dag, ⓘ, Escape, chip Vandaag): geen fouten. Ensemble-ophalen pas getest in de eerste Actions-run. Open: strip bij grootste letters, kans scoren (Brier) later, telefoontest Arjan.
 
+## Wensenknop (16 dec, v2.4)
+Menu → "Wens of verbetering" kopieert scherm + versie + tijd; Arjan plakt met zijn wens in de Claude-thread "Wensenknop met wekelijkse verwerking". Wensenlijst (privé): projectbestanden `meteosync/wensen.md`. Weekronde: geplande taak (zie besluit 16 dec), bouwt niets zonder akkoord. Getest met Playwright 390 px (kopiëren, bevestiging, Escape): geen fouten.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").

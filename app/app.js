@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.3'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.4'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -32,6 +32,7 @@
     settings: ['M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065', 'M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0'],
     cloud: ['M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878'],
     menu: ['M4 6l16 0', 'M4 12l16 0', 'M4 18l16 0'],
+    bulb: ['M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7', 'M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3', 'M9.7 17l4.6 0'],
     info: ['M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0', 'M12 9h.01', 'M11 12h1v4h1'],
     chevron: ['M9 6l6 6l-6 6'], links: ['M15 6l-6 6l6 6'],
     check: ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M9 12l2 2l4 -4'],
@@ -157,15 +158,28 @@
     const dicht = () => { dim.remove(); paneel.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', toets); if (knop && knop.isConnected) knop.focus(); };
     const item = (href, i, naam, id) => el('a', { href, 'aria-current': nu === id ? 'page' : 'false', onclick: dicht }, ico(i), naam);
     const dim = el('div', { class: 'dim', 'aria-hidden': 'true', onclick: dicht });
+    // wens: kopieer scherm + versie, Arjan plakt het met zijn wens in Claude (weekronde)
+    const bevestig = el('p', { class: 'bevestig', role: 'status' });
+    async function wens() {
+      const t = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const tekst = `Wens MeteoSync (scherm ${(location.hash || '#vandaag').slice(1)}, versie ${VERSIE}, ${t}):\n`;
+      let ok = false;
+      try { await navigator.clipboard.writeText(tekst); ok = true; } catch (e) {
+        try { const ta = el('textarea', { readonly: '', style: 'position:fixed;opacity:0' }); ta.value = tekst; document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+      }
+      bevestig.textContent = ok ? 'Gekopieerd. Plak het in Claude en typ je wens erachter.' : 'Kopiëren lukte niet. Noem in Claude het scherm en je wens.';
+    }
     const paneel = el('nav', { class: 'lade', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       el('p', { class: 'titel' }, 'MeteoSync'),
       item('#uitleg', 'info', 'Hoe werkt MeteoSync?', 'uitleg'),
       item('#instellingen', 'settings', 'Instellingen', 'instellingen'),
+      el('button', { type: 'button', onclick: wens }, ico('bulb'), 'Wens of verbetering'),
+      bevestig,
       el('p', { class: 'voet' }, (S ? 'Bijgewerkt ' + fmtStempel(S.berekend) + ' · ' : '') + 'versie ' + VERSIE));
     function toets(e) {
       if (e.key === 'Escape') return dicht();
       if (e.key !== 'Tab') return;
-      const f = paneel.querySelectorAll('a'), eerste = f[0], laatste = f[f.length - 1];
+      const f = paneel.querySelectorAll('a,button'), eerste = f[0], laatste = f[f.length - 1];
       if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
       else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
     }
