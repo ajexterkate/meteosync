@@ -14,10 +14,14 @@ Alleen standaardbibliotheek, geen sleutels.
 """
 import argparse, json, time, pathlib, urllib.request, urllib.parse, urllib.error
 import datetime as dt
+from zoneinfo import ZoneInfo
 
 LAT, LON = 52.274, 6.891  # KNMI-station 290 Twenthe
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "data"
 SINGLE = "https://single-runs-api.open-meteo.com/v1/forecast"
+ENSEMBLE = "https://ensemble-api.open-meteo.com/v1/ensemble"
+ENS_MODEL = "ecmwf_ifs025"   # 51 ECMWF-berekeningen, voor kans op regen (besluit 16 dec)
+NAT = 0.2                    # mm per dag: daaronder telt een dag als droog
 KNMI_DAG = "https://www.daggegevens.knmi.nl/klimatologie/daggegevens"
 KNMI_UUR = "https://www.daggegevens.knmi.nl/klimatologie/uurgegevens"
 HORIZON = 10
@@ -109,6 +113,61 @@ def aggregate_day(times, h, day):
             "wind": r1(sum(w) / 24) if w else None,
             "stoten": r1(max(g)) if g else None,
             "zon": r1(sum(z) / 3600) if z else None}
+
+
+# ---------- kans op regen (ensemble) ----------
+
+DAGDELEN = (("nacht", 0), ("ochtend", 6), ("middag", 12), ("avond", 18))
+
+
+def fetch_kans():
+    """Kans op regen per dag = deel van de ECMWF-ensembleleden met >= 0,2 mm (dag 00-24 UTC).
+    Plus het dagdeel (Nederlandse tijd) met de meeste regen, als dat duidelijk is.
+    Bewaard in data/kans/YYYY-MM.jsonl (alleen toevoegen): de API bewaart maar 3 dagen terug."""
+    data, err = http_json(ENSEMBLE, {"latitude": LAT, "longitude": LON, "models": ENS_MODEL,
+                                     "hourly": "precipitation", "forecast_days": HORIZON + 2,
+                                     "timezone": "GMT"})
+    if not data:
+        return err
+    hh = data.get("hourly", {})
+    times = hh.get("time", [])
+    leden = [reeks(v, "p") for k, v in hh.items() if k == "precipitation" or k.startswith("precipitation_member")]
+    if len(leden) < 10:
+        return f"te weinig ensembleleden ({len(leden)})"
+    ams = ZoneInfo("Europe/Amsterdam")
+    dagen = {}
+    for n in range(0, HORIZON + 1):
+        d = nu.date() + dt.timedelta(days=n)
+        start = dt.datetime.combine(d, dt.time(1))
+        idx = [i for i, t in enumerate(times)
+               if start <= dt.datetime.fromisoformat(t) <= start + dt.timedelta(hours=23)]
+        if len(idx) != 24:
+            continue
+        som = [sum(l[i] for i in idx) for l in leden if l and all(l[i] is not None for i in idx)]
+        if len(som) < 10:
+            continue
+        rec = {"kans": round(100 * sum(1 for x in som if x >= NAT) / len(som)), "leden": len(som),
+               "mm_mediaan": r1(sorted(som)[len(som) // 2])}
+        # dagdeel: gemiddelde uurregen van de leden, ingedeeld naar Nederlandse tijd
+        deel = {k: 0.0 for k, _ in DAGDELEN}
+        for i in idx:
+            w = [l[i] for l in leden if l and l[i] is not None]
+            uur = dt.datetime.fromisoformat(times[i]).replace(tzinfo=dt.timezone.utc).astimezone(ams).hour
+            uur = (uur - 1) % 24  # waarde = som van het voorgaande uur
+            naam = [k for k, h0 in DAGDELEN if uur >= h0][-1]
+            deel[naam] += sum(w) / len(w) if w else 0
+        tot = sum(deel.values())
+        top = max(deel, key=deel.get)
+        rec["dagdeel"] = top if tot >= NAT and deel[top] >= 0.5 * tot else None
+        dagen[str(d)] = rec
+    if not dagen:
+        return "geen bruikbare dagen"
+    f = ROOT / "kans" / f"{nu:%Y-%m}.jsonl"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    with open(f, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"model": ENS_MODEL, "opgehaald": nu_txt, "dagen": dagen}, ensure_ascii=False) + "\n")
+    print(f"kans op regen: {len(dagen)} dagen, {len(leden)} leden")
+    return None
 
 
 # ---------- voorspellingen ----------
@@ -311,6 +370,10 @@ def main():
         added, missing = fetch_forecasts(runs, final=bool(a.inhaal))
         # alleen ontbrekende run van vandaag is een melding waard; oudere worden later ingehaald
         errors += [m for m in missing if str(nu.date()) in m]
+        if not a.runs and not a.inhaal:  # alleen in de gewone dagelijkse run
+            fout = fetch_kans()
+            if fout:
+                print("kans op regen niet opgehaald:", fout)  # geen melding in de app: mm blijft zichtbaar
     n_dag = n_uur = 0
     if not a.geen_metingen:
         n_dag, n_uur, err = fetch_measurements(

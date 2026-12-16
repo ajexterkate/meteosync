@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.2'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.3'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -133,7 +133,7 @@
   // ---------- opbouw scherm ----------
   const SCHERMEN = [['vandaag', 'Vandaag', 'home'], ['vergelijk', 'Vergelijk', 'vergelijk'], ['ranglijst', 'Ranglijst', 'ranglijst'], ['historie', 'Historie', 'historie']];
   const root = document.getElementById('app');
-  let staat = { vergelijk: { dag: null, h: '1', var: 't', aan: null, focus: null, vol: false }, ranglijst: { p: null, h: null, v: 'tmax', f: 'alle', s: 'alle', alles: false, breed: null, laatst: null }, historie: { p: null, v: 'tmax', gm: null, gw: 'afw', gn: 14, openH: false, af: null, vol: false }, vandaag: { alles: false, i: 0, scroll: 0, open: false }, puls: null };
+  let staat = { vergelijk: { dag: null, h: '1', var: 't', aan: null, focus: null, vol: false }, ranglijst: { p: null, h: null, v: 'tmax', f: 'alle', s: 'alle', alles: false, breed: null, laatst: null }, historie: { p: null, v: 'tmax', gm: null, gw: 'afw', gn: 14, openH: false, af: null, vol: false }, vandaag: { alles: false, i: null, scroll: 0, open: false }, puls: null };
 
   function route() { const h = (location.hash || '#vandaag').slice(1).split('/'); return { scherm: h[0] || 'vandaag', arg: h[1] }; }
   // hetzelfde element groeit: ranglijstregel ↔ modeldetail (View Transitions; zonder ondersteuning direct)
@@ -341,7 +341,8 @@
     if (!v) { main.append(leeg('Nog geen voorspellingen', 'Zodra de eerste modelrun binnen is, verschijnt hier de verwachting.')); return; }
     const V = v.vooruit, st = staat.vandaag;
     const nDag = V ? V.datums.length : 1;
-    st.i = Math.min(st.i || 0, nDag - 1);
+    if (st.i == null) st.i = V ? Math.max(0, V.datums.indexOf(vandaagIso())) : 0;  // bij openen: vandaag
+    st.i = Math.min(st.i, nDag - 1);
     const i = st.i, h = i + 1;
     const d = V ? V.datums[i] : v.morgen;
     const MOD = S.modellen.filter(m => m !== 'Gemiddelde');
@@ -358,44 +359,78 @@
     const beste = modellenZonderGem(c)[0];
     const minDagen = S.min_dagen || 20;
 
-    // samenvattingszin (zoals CARROT: eerst het antwoord in gewone taal)
-    const zin = {};
-    zin.weer = g.neerslag != null && g.neerslag >= 1 ? `Regen, ${getal(g.neerslag)} mm.` : g.zon != null && g.zon >= 5 ? 'Droog en zonnig.' : g.neerslag != null ? 'Droog, weinig zon.' : '';
-    if (metT.length >= 2) {
-      const tx = metT.map(r => r.tmax), lo = Math.min(...tx), hi = Math.max(...tx), spr = hi - lo;
-      zin.eens = `De modellen zijn het ${spr <= 1.5 ? 'goed eens' : spr <= 3 ? 'redelijk eens' : 'niet eens'} (${getal(lo, 0)} tot ${getal(hi, 0)}°).`;
+    // bovenblok (v2.3): klein, onze verwachting voor de gekozen dag (besluit 16 dec)
+    const kans = V && V.kans ? V.kans[i] : null, dagdeel = V && V.dagdeel ? V.dagdeel[i] : null;
+    const nat = x => x != null && x >= 0.2;  // daaronder: droog (zelfde regel als de 10 dagen)
+    const regen = g.neerslag == null ? null : nat(g.neerslag) ? `${getal(g.neerslag)} mm` + (kans != null ? ` · ${kans}%` : '') : 'droog';
+    const DEEL = { nacht: '’s nachts', ochtend: '’s ochtends', middag: '’s middags', avond: '’s avonds' };
+    let zin = g.neerslag == null ? '' : nat(g.neerslag) ? (g.neerslag >= 1 ? 'Regen' : 'Af en toe een bui') + (dagdeel ? `, vooral ${DEEL[dagdeel]}.` : '.')
+      : g.zon != null && g.zon >= 5 ? 'Droog en zonnig.' : 'Droog, weinig zon.';
+    const iVd = V ? V.datums.indexOf(vandaagIso()) : -1;
+    if (iVd >= 0 && i !== iVd && g.tmax != null && V.gemiddelde.tmax[iVd] != null) {
+      const vs = g.tmax - V.gemiddelde.tmax[iVd];
+      if (Math.abs(vs) >= 3) zin += vs < 0 ? ' Kouder dan vandaag.' : ' Warmer dan vandaag.';
     }
-    // held
     const naam = dagNaam(d);
-    const oudeRun = v.run < plusDag(vandaagIso(), -1) ? `Uit de run van ${fmtKort(v.run)}` : v.run < vandaagIso() ? 'Uit de run van gisteren · nieuwe run na 11:00' : null;
-    const groot = svg('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', style: 'width:40px;height:40px;stroke-width:1.5;color:var(--marine)' }, PAD[weerIco(g)].map(p => svg('path', { d: p })));
-    main.append(el('section', { class: 'kern held2', 'aria-label': 'Verwachting' },
-      el('p', { class: 'meta' }, (naam ? naam + ' · ' : '') + fmtLang(d)),
-      el('div', { class: 'temp' }, el('b', null, g.tmax != null ? getal(g.tmax, 0) + '°' : 'n.b.'), el('small', null, g.tmin != null ? getal(g.tmin, 0) + '°' : 'n.b.'), groot),
-      el('p', { class: 'zin' }, zin.weer, zin.eens ? ' ' + zin.eens : '',
-        beste ? [' ', el('b', { style: 'font-weight:500' }, beste.m), ` is het betrouwbaarst ${h === 1 ? 'voor morgen' : h + ' dagen vooruit'}.`, c.weinig ? el('span', { class: 'label', style: 'margin-left:6px' }, 'voorlopig') : null] : ''),
-      el('p', { class: 'meta' }, `Wind ${windWaarde(g.wind)} · zon ${g.zon != null ? getal(g.zon, 1) + ' uur' : 'n.b.'} · gemiddelde van ${metT.length} modellen`),
-      el('p', { class: 'meta' }, oudeRun || 'Uit de run van vannacht')));
+    const oudeRun = v.run < plusDag(vandaagIso(), -1) ? `run van ${fmtKort(v.run)}` : v.run < vandaagIso() ? 'run van gisteren · nieuwe na 11:00' : 'run van vannacht';
+    const groot = svg('svg', { class: 'ico wi', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, PAD[weerIco(g)].map(p => svg('path', { d: p })));
+    const terug = iVd >= 0 && i !== iVd ? el('button', { type: 'button', class: 'chip', onclick: () => { st.i = iVd; toon(); } }, ico('links', 'sm'), 'Vandaag') : null;
+    const info = el('button', { type: 'button', class: 'infoknop', 'aria-label': 'Waarom deze verwachting?', onclick: e => waarom(e.currentTarget) }, ico('info'));
+    main.append(el('section', { class: 'held3', 'aria-label': 'Onze verwachting' }, groot,
+      el('p', { class: 'meta hk' }, (naam ? naam + ' · ' : '') + fmtLang(d), terug), info,
+      el('p', { class: 'temp' }, el('b', null, g.tmax != null ? getal(g.tmax, 0) + '°' : 'n.b.'), el('small', null, g.tmin != null ? getal(g.tmin, 0) + '°' : 'n.b.'), regen ? el('span', { class: 'regen' }, regen) : null),
+      zin ? el('p', { class: 'zin' }, zin) : null));
 
+    // ⓘ-onderblad: waarom deze verwachting (beste model, spreiding, wind, zon)
+    function waarom(knop) {
+      const dicht = () => { dim.remove(); blad.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', toets); if (knop.isConnected) knop.focus(); };
+      const toets = e => { if (e.key === 'Escape') dicht(); };
+      const hDag = Math.max(1, Math.round((datum(d) - datum(v.run)) / 864e5));
+      const cb = cel('30', 'alle', String(Math.min(10, hDag)), 'tmax'), b = modellenZonderGem(cb)[0];
+      const tx = metT.map(r => r.tmax), rij = (k, w) => el('li', null, el('span', null, k), el('b', null, w));
+      const dim = el('div', { class: 'dim', 'aria-hidden': 'true', onclick: dicht });
+      const blad = el('div', { class: 'blad', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'bladtitel' },
+        el('div', { class: 'greep', 'aria-hidden': 'true' }),
+        el('h2', { class: 'h2', id: 'bladtitel' }, `Waarom ${g.tmax != null ? getal(g.tmax, 0) : 'n.b.'}° / ${g.tmin != null ? getal(g.tmin, 0) : 'n.b.'}°?`),
+        el('p', { class: 'zin' }, `Onze verwachting is het gemiddelde van ${metT.length} modellen.`,
+          b ? [' Het betrouwbaarst ' + (hDag === 1 ? '1 dag' : hDag + ' dagen') + ' vooruit is ', el('b', { style: 'font-weight:500' }, b.m), cb.weinig ? ' (nog weinig dagen gemeten).' : '.'] : ''),
+        el('ul', { class: 'feiten' },
+          tx.length >= 2 ? rij('Modellen lopen uiteen', `${getal(Math.min(...tx), 0)} tot ${getal(Math.max(...tx), 0)}°`) : null,
+          rij('Neerslag', g.neerslag != null ? getal(g.neerslag) + ' mm' : 'n.b.'),
+          rij('Kans op regen', kans != null ? kans + '%' : 'nog niet bekend'),
+          rij('Wind', windWaarde(g.wind)), rij('Zon', g.zon != null ? getal(g.zon, 1) + ' uur' : 'n.b.')),
+        el('p', { class: 'meta' }, 'Kans op regen: uit 51 ECMWF-berekeningen'),
+        el('a', { class: 'rij', href: '#ranglijst', onclick: dicht }, el('span', { class: 'naam' }, 'Ranglijst bekijken'), ico('chevron', 'sm')),
+        el('button', { type: 'button', class: 'lnk', onclick: dicht }, 'Sluiten'));
+      document.body.append(dim, blad);
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('keydown', toets);
+      blad.querySelector('a').focus();
+    }
+
+    const onzeBron = el('p', { class: 'meta' }, `Onze verwachting: gemiddelde van ${metT.length} modellen · ${oudeRun}`);
     // vooruitblik
     if (V) {
       const spreid = V.datums.map((x, k) => { const a = MOD.map(m => V.modellen[m] ? V.modellen[m].tmax[k] : null).filter(w => w != null); return a.length >= 2 ? [Math.min(...a), Math.max(...a)] : null; });
       const alle = spreid.filter(Boolean).flat().concat(V.gemiddelde.tmax.filter(w => w != null));
       const sLo = Math.min(...alle), sHi = Math.max(...alle), pc = w => ((w - sLo) / ((sHi - sLo) || 1) * 100).toFixed(1);
       const strip = el('div', { class: 'strip10', role: 'group', 'aria-label': 'Kies een dag' }, V.datums.map((x, k) => {
-        const tx = V.gemiddelde.tmax[k], tn = V.gemiddelde.tmin[k], rr = V.gemiddelde.neerslag[k], sp = spreid[k];
+        const tx = V.gemiddelde.tmax[k], tn = V.gemiddelde.tmin[k], rr = V.gemiddelde.neerslag[k], sp = spreid[k], ks = V.kans ? V.kans[k] : null;
         const wi = svg('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', style: 'width:18px;height:18px;color:var(--marine-mid)' }, PAD[weerIco({ neerslag: rr, zon: V.gemiddelde.zon ? V.gemiddelde.zon[k] : null })].map(p => svg('path', { d: p })));
-        return el('button', { type: 'button', class: 'dag2', 'aria-pressed': String(k === i), 'aria-label': `${fmtLang(x)}: max ${tx != null ? getal(tx, 0) : 'onbekend'}, min ${tn != null ? getal(tn, 0) : 'onbekend'} graden`, onclick: () => { st.i = k; toon(); } },
-          el('span', { class: 'dn' }, k === 0 && dagNaam(x) === 'Morgen' ? 'mo' : fmtKort(x).split(' ')[0]), wi,
+        return el('button', { type: 'button', class: 'dag2', 'aria-pressed': String(k === i), 'aria-label': `${fmtLang(x)}: max ${tx != null ? getal(tx, 0) : 'onbekend'}, min ${tn != null ? getal(tn, 0) : 'onbekend'} graden, ${nat(rr) ? getal(rr) + ' millimeter regen' + (ks != null ? `, kans ${ks} procent` : '') : 'droog'}`, onclick: () => { st.i = k; toon(); } },
+          el('span', { class: 'dn' }, fmtKort(x).split(' ')[0]), wi,
           el('span', { class: 'dt' }, tx != null ? getal(tx, 0) + '°' : '–'),
-          el('span', { class: 'bb', title: sp ? `Modellen: ${getal(sp[0], 0)} tot ${getal(sp[1], 0)}°` : 'Te weinig modellen', 'aria-label': sp ? `modellen ${getal(sp[0], 0)} tot ${getal(sp[1], 0)} graden` : null },
+          el('span', { class: 'bb', 'aria-hidden': 'true' },
             sp ? el('span', { class: 'br', style: `bottom:${pc(sp[0])}%;height:${Math.max(4, pc(sp[1]) - pc(sp[0]))}%` }) : null,
             tx != null ? el('span', { class: 'bg', style: `bottom:${pc(tx)}%` }) : null),
-          el('span', { class: 'dm' }, tn != null ? getal(tn, 0) + '°' : '–'));
+          el('span', { class: 'dm' }, tn != null ? getal(tn, 0) + '°' : '–'),
+          el('span', { class: 'rb', 'aria-hidden': 'true' }, nat(rr) ? el('span', { style: `height:${Math.min(100, rr / 6 * 100).toFixed(0)}%` }) : null),
+          el('span', { class: 'rm' }, nat(rr) ? getal(rr) : ''),
+          el('span', { class: 'rk' }, nat(rr) && ks != null ? ks + '%' : ''));
       }));
       main.append(el('section', { class: 'card', 'aria-label': 'Komende 10 dagen' },
         el('div', { style: 'padding:10px 12px 6px' }, el('h2', { class: 'h2' }, 'Komende 10 dagen')),
-        strip, el('p', { class: 'meta', style: 'padding:0 12px 10px;margin:0' }, 'Balkje: laagste tot hoogste max-temp van de modellen · streepje = gemiddelde')));
+        strip, el('p', { class: 'meta', style: 'padding:0 12px 10px;margin:0' }, 'Balkje: spreiding van de modellen · staafje: regen in mm en kans')));
     }
 
     // per model
@@ -404,7 +439,7 @@
     if (!st.alles && beste && !getoond.some(r => r.m === beste.m)) getoond = rijen.filter(r => r.m === beste.m).concat(getoond);
     if (!st.open) {
       main.append(el('section', { class: 'card' }, el('button', { type: 'button', class: 'rij rijknop', 'aria-expanded': 'false', onclick: () => { st.open = true; toon(); } },
-        el('span', { class: 'naam' }, `Per model, ${(naam || fmtKort(d)).toLowerCase()}`), ico('chevron', 'sm'))), bronRegel());
+        el('span', { class: 'naam' }, `Per model, ${(naam || fmtKort(d)).toLowerCase()}`), ico('chevron', 'sm'))), onzeBron, bronRegel());
       return;
     }
     const kaart = el('section', { class: 'card', 'aria-label': 'Modellen' },
@@ -430,7 +465,7 @@
       el('button', { class: 'lnk', type: 'button', style: 'margin-left:16px', onclick: () => { st.open = false; toon(); } }, 'Inklappen')));
     main.append(kaart);
 
-    main.append(bronRegel());
+    main.append(onzeBron, bronRegel());
   }
 
   // ---------- Vergelijk ----------

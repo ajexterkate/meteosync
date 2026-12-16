@@ -62,6 +62,15 @@ def lees_jsonl(pad):
                 yield json.loads(regel)
 
 
+def lees_kans():
+    """Nieuwste kans op regen per datum (ECMWF-ensemble, data/kans/*.jsonl)."""
+    uit = {}
+    for pad in sorted((DATA / "kans").glob("*.jsonl")) if (DATA / "kans").exists() else []:
+        for rec in lees_jsonl(pad):
+            uit.update(rec.get("dagen") or {})   # latere regels overschrijven eerdere
+    return uit
+
+
 def lees_metingen():
     """Laatste versie per datum (bestand is alleen-toevoegen)."""
     met = {}
@@ -202,10 +211,16 @@ def vandaag(vs, herkomst, met, laatste_run, ranglijst):
                     "modellen": [{"m": m, **{k: voorspelling(vs, m, laatst, 1, k) for k in VARS}}
                                  for m in MODELLEN if vs[m].get((laatst - dt.timedelta(days=1), laatst))]}
     # vooruitblik: dag 1–10 van de laatste run per model + gemiddelde (v2, scherm Vandaag)
-    datums = [laatste_run + dt.timedelta(days=h) for h in range(1, 11)]
+    # v2.3: vanaf vandaag; per dag de nieuwste run die die dag als "dag 1+ vooruit" heeft
+    start = min(dt.datetime.now(dt.timezone.utc).date(), laatste_run + dt.timedelta(days=1))
+    datums = [start + dt.timedelta(days=h) for h in range(10)]
+    runs = [min(laatste_run, x - dt.timedelta(days=1)) for x in datums]
     vooruit = {"datums": [x.isoformat() for x in datums], "modellen": {}, "gemiddelde": {}}
+    kans = lees_kans()
+    vooruit["kans"] = [(kans.get(x.isoformat()) or {}).get("kans") for x in datums]
+    vooruit["dagdeel"] = [(kans.get(x.isoformat()) or {}).get("dagdeel") for x in datums]
     for m in MODELLEN:
-        rij = [vs[m].get((laatste_run, x)) or {} for x in datums]
+        rij = [vs[m].get((r, x)) or {} for r, x in zip(runs, datums)]
         if any(rij):
             vooruit["modellen"][m] = {k: [w.get(k) for w in rij] for k in VARS}
     for k in VARS:
