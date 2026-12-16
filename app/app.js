@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.4'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.5'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -158,28 +158,16 @@
     const dicht = () => { dim.remove(); paneel.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', toets); if (knop && knop.isConnected) knop.focus(); };
     const item = (href, i, naam, id) => el('a', { href, 'aria-current': nu === id ? 'page' : 'false', onclick: dicht }, ico(i), naam);
     const dim = el('div', { class: 'dim', 'aria-hidden': 'true', onclick: dicht });
-    // wens: kopieer scherm + versie, Arjan plakt het met zijn wens in Claude (weekronde)
-    const bevestig = el('p', { class: 'bevestig', role: 'status' });
-    async function wens() {
-      const t = new Date().toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      const tekst = `Wens MeteoSync (scherm ${(location.hash || '#vandaag').slice(1)}, versie ${VERSIE}, ${t}):\n`;
-      let ok = false;
-      try { await navigator.clipboard.writeText(tekst); ok = true; } catch (e) {
-        try { const ta = el('textarea', { readonly: '', style: 'position:fixed;opacity:0' }); ta.value = tekst; document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
-      }
-      bevestig.textContent = ok ? 'Gekopieerd. Plak het in Claude en typ je wens erachter.' : 'Kopiëren lukte niet. Noem in Claude het scherm en je wens.';
-    }
     const paneel = el('nav', { class: 'lade', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       el('p', { class: 'titel' }, 'MeteoSync'),
       item('#uitleg', 'info', 'Hoe werkt MeteoSync?', 'uitleg'),
       item('#instellingen', 'settings', 'Instellingen', 'instellingen'),
-      el('button', { type: 'button', onclick: wens }, ico('bulb'), 'Wens of verbetering'),
-      bevestig,
+      el('a', { href: '#wens', 'aria-current': nu === 'wens' ? 'page' : 'false', onclick: () => { if (nu !== 'wens') wensVan = location.hash || '#vandaag'; dicht(); } }, ico('bulb'), 'Wens of verbetering'),
       el('p', { class: 'voet' }, (S ? 'Bijgewerkt ' + fmtStempel(S.berekend) + ' · ' : '') + 'versie ' + VERSIE));
     function toets(e) {
       if (e.key === 'Escape') return dicht();
       if (e.key !== 'Tab') return;
-      const f = paneel.querySelectorAll('a,button'), eerste = f[0], laatste = f[f.length - 1];
+      const f = paneel.querySelectorAll('a'), eerste = f[0], laatste = f[f.length - 1];
       if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
       else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
     }
@@ -332,18 +320,18 @@
   function toon() {
     const { scherm, arg } = route();
     root.replaceChildren();
-    const titels = { vandaag: 'MeteoSync', vergelijk: 'Vergelijk', ranglijst: 'Ranglijst', historie: 'Historie', instellingen: 'Instellingen', uitleg: 'Hoe werkt MeteoSync?', model: kortNaam(decodeURIComponent(arg || '')) || 'Model' };
-    const subs = { vandaag: 'KNMI Twente · ' + fmtLang(vandaagIso()), vergelijk: 'Voorspelling naast meting', ranglijst: 'Wie zat het dichtst bij?', historie: 'Hoe goed waren de modellen?', instellingen: 'Modellen en weergave', uitleg: 'Scores en bronnen', model: 'Hoe betrouwbaar is dit model?' };
+    const titels = { vandaag: 'MeteoSync', vergelijk: 'Vergelijk', ranglijst: 'Ranglijst', historie: 'Historie', instellingen: 'Instellingen', uitleg: 'Hoe werkt MeteoSync?', wens: 'Wens of verbetering', model: kortNaam(decodeURIComponent(arg || '')) || 'Model' };
+    const subs = { vandaag: 'KNMI Twente · ' + fmtLang(vandaagIso()), vergelijk: 'Voorspelling naast meting', ranglijst: 'Wie zat het dichtst bij?', historie: 'Hoe goed waren de modellen?', instellingen: 'Modellen en weergave', uitleg: 'Scores en bronnen', wens: 'Komt maandag op de wensenlijst', model: 'Hoe betrouwbaar is dit model?' };
     const s = titels[scherm] ? scherm : 'vandaag';
     const hSub = s === 'historie' && SUBH[arg] ? SUBH[arg] : null;
-    root.append(kop(hSub || titels[s], hSub ? 'Historie' : subs[s], hSub ? '#historie' : s === 'model' ? '#ranglijst' : s === 'instellingen' || s === 'uitleg' ? '#vandaag' : null));
+    root.append(kop(hSub || titels[s], hSub ? 'Historie' : subs[s], hSub ? '#historie' : s === 'model' ? '#ranglijst' : s === 'wens' ? wensVan : s === 'instellingen' || s === 'uitleg' ? '#vandaag' : null));
     const main = el('main', { id: 'inhoud' });
     root.append(main);
     const m = statusMelding();
     if (m) main.append(m);
     if (!S && !FOUT) main.append(skelet('kern'), skelet('staven'));
-    else if (S) ({ vandaag, vergelijk, ranglijst, historie, instellingen, uitleg: hoeWerkt, model })[s](main, arg);
-    root.append(nav(s === 'instellingen' || s === 'uitleg' ? null : s === 'model' ? 'ranglijst' : s));
+    else if (S) ({ vandaag, vergelijk, ranglijst, historie, instellingen, uitleg: hoeWerkt, wens: wensScherm, model })[s](main, arg);
+    root.append(nav(s === 'instellingen' || s === 'uitleg' || s === 'wens' ? null : s === 'model' ? 'ranglijst' : s));
     document.title = s === 'vandaag' ? 'MeteoSync' : titels[s] + ' · MeteoSync';
   }
 
@@ -1016,6 +1004,55 @@
         kiezer('Dag vooruit', Array.from({ length: 10 }, (_, k) => [String(k + 1), `Dag ${k + 1}`]), inst.dag, w => { inst.dag = w; staat.ranglijst.h = null; bewaar(); toon(); }),
         el('div', null, el('p', { class: 'meta', style: 'margin-bottom:6px' }, 'Wind tonen in'), seg([['ms', 'm/s'], ['kmh', 'km/u'], ['bft', 'Beaufort']], inst.wind, w => { inst.wind = w; bewaar(); toon(); }, 'Windeenheid')),
         el('p', { class: 'meta' }, 'Temperatuur in °C, regen in mm, zon in uren. Bij Beaufort staan afwijkingen in m/s.')));
+  }
+
+  // Wens of verbetering (via het uitschuifmenu): gaat als issue naar de privé repo meteosync-wensen.
+  // De sleutel (fine-grained token, alleen Issues op die repo) staat alleen op dit toestel.
+  let wensVan = '#vandaag';
+  const WENS_API = 'https://api.github.com/repos/ajexterkate/meteosync-wensen/issues';
+  function lees(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function zet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* geen opslag */ } }
+  function wensScherm(main) {
+    const sleutel = lees('meteosync-wens-sleutel');
+    const van = wensVan.slice(1) || 'vandaag';
+    const status = el('p', { class: 'meta', role: 'status', style: 'margin:0' });
+    if (!sleutel) {
+      const veld = el('input', { type: 'password', class: 'veld', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Sleutel', placeholder: 'github_pat_…' });
+      main.append(el('section', { class: 'card pad stapel' },
+        el('h2', { class: 'h2' }, 'Eenmalig instellen'),
+        el('p', { style: 'margin:0' }, 'Plak de sleutel voor je privé wensenlijst. Hij blijft alleen op deze telefoon.'),
+        veld,
+        el('button', { type: 'button', class: 'knop', onclick: () => {
+          const v = veld.value.trim();
+          if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) { status.textContent = 'Dit lijkt geen sleutel. Hij begint met github_pat_.'; return; }
+          zet('meteosync-wens-sleutel', v); toon(); } }, 'Bewaren'),
+        status));
+      return;
+    }
+    const tekst = el('textarea', { class: 'veld', rows: '6', 'aria-label': 'Je wens', placeholder: 'Wat wil je anders of erbij?' });
+    tekst.value = lees('meteosync-wens-concept');
+    tekst.addEventListener('input', () => zet('meteosync-wens-concept', tekst.value));
+    const knop = el('button', { type: 'button', class: 'knop' }, 'Versturen');
+    knop.addEventListener('click', async () => {
+      const w = tekst.value.trim();
+      if (!w) { status.textContent = 'Typ eerst je wens.'; tekst.focus(); return; }
+      knop.disabled = true; status.textContent = 'Versturen…';
+      const eerste = w.split('\n')[0];
+      const body = `${w}\n\n---\nScherm: ${van} · versie ${VERSIE} · ${new Date().toLocaleString('nl-NL')}`;
+      try {
+        const r = await fetch(WENS_API, { method: 'POST', headers: { Authorization: 'Bearer ' + sleutel, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: eerste.length > 70 ? eerste.slice(0, 67) + '…' : eerste, body }) });
+        if (r.ok) { tekst.value = ''; zet('meteosync-wens-concept', ''); status.textContent = 'Verstuurd. Maandag komt hij langs in de wensenronde.'; }
+        else status.textContent = r.status === 401 ? 'De sleutel klopt niet of is verlopen. Wis hem hieronder en plak een nieuwe.' : r.status === 403 || r.status === 404 ? 'De sleutel heeft geen toegang tot de wensenlijst. Wis hem en maak er een met Issues: lezen en schrijven.' : `Versturen lukte niet (fout ${r.status}). Je tekst blijft bewaard.`;
+      } catch (e) { status.textContent = 'Geen verbinding. Je tekst blijft bewaard; probeer het straks opnieuw.'; }
+      knop.disabled = false;
+    });
+    main.append(
+      el('section', { class: 'card pad stapel' },
+        el('p', { class: 'meta', style: 'margin:0' }, `Vanaf ${van} · versie ${VERSIE}, gaat automatisch mee`),
+        tekst, knop, status),
+      el('section', { class: 'card' }, el('button', { type: 'button', class: 'rij rijknop', onclick: () => { zet('meteosync-wens-sleutel', ''); toon(); } },
+        el('span', { class: 'naam' }, 'Sleutel wissen'), el('span', { class: 'grijs' }, 'alleen op deze telefoon'))));
   }
 
   // Hoe werkt MeteoSync? (via het uitschuifmenu)
