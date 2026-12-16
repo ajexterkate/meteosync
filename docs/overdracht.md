@@ -21,6 +21,9 @@ Pil in onderbalk + uitschuifmenu links (Hoe werkt MeteoSync?, Instellingen, vers
 ## Idee eigen verwachting (14 dec, schets)
 Schets op canvas, pagina "Eigen verwachting" (Vandaag met MeteoSync-verwachting, detail "Zo komt de verwachting tot stand", Ranglijst met MeteoSync-rij, toestanden). V5 alle onderdelen, V6 scoren: ja. V4 gewogen top 3: akkoord 15 dec. Zelflerend in 3 stappen + uitleg via ⓘ-onderblad geschetst (E, F) en vastgelegd 15 dec. Bij bouwen: onderblad sluit ook met vegen/scrim/Escape; terug op F = vorige scherm. Nog niet bouwen.
 
+## Vandaag v2.1 eenvoudiger (16 dec, schets)
+Bovenblok klein met eigen verwachting (mm + kans), 10 dagen met neerslagstaafje/mm/kans, beste model naar Ranglijst + ⓘ. Schets bovenaan https://claude.ai/artifact/PjFVdyvbDKGoYeJPqyjT8j, besluit 16 dec. Poorttoets gedaan. Open: V22 hoe kans berekenen (voorstel: deel van de modellen met ≥ 0,2 mm; uurneerslag zit al in fetch.py), akkoord Arjan om te bouwen. Bij bouwen: tikdoelen chip/ⓘ ≥ 44 px, grootste letters → strip scrollbaar.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
