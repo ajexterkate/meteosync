@@ -27,6 +27,9 @@ Bovenblok klein met eigen verwachting (mm + kans), 10 dagen met neerslagstaafje/
 ## Wensen (16 dec, v2.5)
 Menu → "Wens of verbetering" → scherm `#wens`: tekstveld + Versturen → issue in privé repo `ajexterkate/meteosync-wensen` (GitHub API, fine-grained token alleen Issues op die repo, alleen in localStorage `meteosync-wens-sleutel`; concept in `meteosync-wens-concept`). Kopieerknop v2.4 vervallen. Weekronde: geplande taak "MeteoSync wekelijkse wensenronde", maandag 17:26 (Amsterdam), post in de thread "Wensenknop met wekelijkse verwerking", leest open issues (+ oude lijst projectbestanden `meteosync/wensen.md`); bouwt niets zonder akkoord. Getest met Playwright 390 px met nagebootste API (201, 401, leeg veld, concept na herladen, terugknop). Echte test na aanmaken repo + sleutel door Arjan.
 
+## Label voorspeltermijn (17 dec, v2.7)
+Vergelijk: kopje "Voorspeld … van tevoren", knoppen "1 dg/2 dgn/5 dgn/10 dgn", teksten "5 dgn voor 15 dec" (keuze A1). Andere schermen gebruiken nog "dag N vooruit"; eventueel later gelijktrekken.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").

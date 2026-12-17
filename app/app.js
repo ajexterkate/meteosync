@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.6'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.7'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -203,8 +203,8 @@
     return blok;
   }
   function seg(opties, huidig, kies, label) {
-    return el('div', { class: 'seg', role: 'group', 'aria-label': label }, opties.map(([w, t]) =>
-      el('button', { type: 'button', 'aria-pressed': String(w === huidig), onclick: () => kies(w) }, t)));
+    return el('div', { class: 'seg', role: 'group', 'aria-label': label }, opties.map(([w, t, a]) =>
+      el('button', { type: 'button', 'aria-pressed': String(w === huidig), ...(a ? { 'aria-label': a } : {}), onclick: () => kies(w) }, t)));
   }
   function kiezer(label, opties, huidig, kies) {
     return el('label', { class: 'kiezer' }, label,
@@ -489,7 +489,8 @@
         el('button', { class: 'icoknop', style: 'margin:0', type: 'button', 'aria-label': 'Volgende dag', disabled: i >= dagen.length - 1, onclick: () => ga(dagen[i + 1]) }, ico('chevron'))),
       el('div', { class: 'icoonrij', role: 'group', 'aria-label': 'Weervariabele' }, Object.entries(UURVAR).map(([k, [t]]) =>
         el('button', { type: 'button', 'aria-pressed': String(k === st.var), onclick: () => { st.var = k; toon(); } }, ico({ t: 'tmax', p: 'neerslag', w: 'wind', z: 'zon' }[k]), el('span', null, t.toLowerCase())))),
-      seg([['1', '1 dag vooruit'], ['2', '2'], ['5', '5'], ['10', '10']], st.h, w => { st.h = w; toon(); }, 'Voorspeld hoeveel dagen vooruit'),
+      el('p', { class: 'meta', style: 'margin:0 0 -4px 2px' }, 'Voorspeld … van tevoren'),
+      seg([['1', '1 dg', '1 dag'], ['2', '2 dgn', '2 dagen'], ['5', '5 dgn', '5 dagen'], ['10', '10 dgn', '10 dagen']], st.h, w => { st.h = w; toon(); }, 'Voorspeld hoeveel dagen van tevoren'),
       plek);
     const d = await laadDag(st.dag);
     if (route().scherm !== 'vergelijk') return;
@@ -498,7 +499,7 @@
     const gm = d.gemeten;
     document.getElementById('dagstatus').replaceChildren(gm ? el('span', { class: 'label' + (gm.status === 'definitief' ? ' ok' : '') }, 'Meting ' + gm.status) : 'Meting nog niet binnen');
     const [vnaam, veh, dagvar] = UURVAR[st.var];
-    const hTekst = `${st.h} ${st.h === '1' ? 'dag' : 'dagen'} vooruit`;
+    const hTekst = `${st.h} ${st.h === '1' ? 'dg' : 'dgn'} voor ${new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(datum(st.dag)).replace('.', '')}`;
     const reeks = {};
     for (const [m, per] of Object.entries(d.modellen)) {
       const e = per[st.h];
@@ -517,7 +518,7 @@
     // kern
     const kernLabel = { t: 'Gemeten max-temp', p: 'Gemeten regen', w: 'Gemeten wind, daggemiddelde', z: 'Gemeten zon' }[st.var];
     if (gm && gm[dagvar] != null) plek.append(kernZin(kernLabel, ['Het werd ', vet(waarde(dagvar, gm[dagvar])), '. ',
-      ...(dagAfw.length ? [vet(kortNaam(dagAfw[0].m)), ` zat het dichtst bij: ${afwTekst(dagvar, dagAfw[0].a)}.`] : [`Geen voorspellingen ${hTekst} voor deze dag.`])],
+      ...(dagAfw.length ? [vet(kortNaam(dagAfw[0].m)), ` zat het dichtst bij: ${afwTekst(dagvar, dagAfw[0].a)}.`] : [`Geen voorspellingen ${hTekst}.`])],
       `${kernLabel} · KNMI Twente · ${hTekst}`));
     else plek.append(kern('Meting', 'Nog niet binnen', 'KNMI publiceert de meting meestal 2 dagen later. Tot dan zie je alleen de voorspellingen.'));
     plek.append(bronRegel());
@@ -528,7 +529,7 @@
     const kaart = el('section', { class: 'card pad', 'aria-label': 'Uurverloop' },
       el('h2', { class: 'h2' }, st.vol ? 'Zelf vergelijken' : st.focus ? `${kortNaam(st.focus)}${gemUur ? ' tegen de meting' : ''}` : 'Uurverloop'),
       el('p', { class: 'meta' }, `${vnaam} in ${veh} per uur · 00–24 UTC · ${hTekst}${st.vol ? '' : ' · grijs: de andere modellen'}`));
-    if (!lijnen.length) kaart.append(leeg('Geen uurwaarden', `Voor deze dag zijn er geen uurwaarden ${hTekst}. Kies een andere afstand.`));
+    if (!lijnen.length) kaart.append(leeg('Geen uurwaarden', `Er zijn geen uurwaarden ${hTekst}. Kies een andere afstand.`));
     else kaart.append(lijnGrafiek(lijnen, st.var === 'z' ? 2 : 1, `${vnaam} per uur op ${fmtLang(st.dag)}`, st.vol ? null : st.focus, st.vol));
     const modelKeuze = Object.keys(reeks).map(m => [m, kortNaam(m)]);
     kaart.append(el('div', { class: 'bedien' },
