@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.7'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.8'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -523,7 +523,10 @@
     else plek.append(kern('Meting', 'Nog niet binnen', 'KNMI publiceert de meting meestal 2 dagen later. Tot dan zie je alleen de voorspellingen.'));
     plek.append(bronRegel());
     // uurgrafiek met nadruk
-    if (!st.focus || !reeks[st.focus]) st.focus = (fouten[0] && fouten[0].f != null ? fouten[0].m : null) || (dagAfw[0] || {}).m || Object.keys(reeks)[0] || null;
+    // standaard uitgelicht: het model dat deze dag het dichtst bij zat; eigen keuze geldt tot dag, onderdeel of termijn wisselt
+    const fSleutel = `${st.dag}|${st.var}|${st.h}`;
+    if (st.fSleutel !== fSleutel) { st.fSleutel = fSleutel; st.focus = null; }
+    if (!st.focus || !reeks[st.focus]) st.focus = [(dagAfw[0] || {}).m, fouten[0] && fouten[0].f != null ? fouten[0].m : null, ...Object.keys(reeks)].find(m => m && reeks[m]) || null;
     const lijnen = (st.vol ? st.aan.filter(m => reeks[m]) : Object.keys(reeks)).map(m => ({ m, r: reeks[m] }));
     if (gemUur) lijnen.push({ m: 'Gemeten', r: gemUur });
     const kaart = el('section', { class: 'card pad', 'aria-label': 'Uurverloop' },

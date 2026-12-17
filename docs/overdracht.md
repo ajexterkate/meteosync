@@ -30,6 +30,9 @@ Menu → "Wens of verbetering" → scherm `#wens`: tekstveld + Versturen → iss
 ## Label voorspeltermijn (17 dec, v2.7)
 Vergelijk: kopje "Voorspeld … van tevoren", knoppen "1 dg/2 dgn/5 dgn/10 dgn", teksten "5 dgn voor 15 dec" (keuze A1). Andere schermen gebruiken nog "dag N vooruit"; eventueel later gelijktrekken.
 
+## Uitgelicht model Vergelijk (17 dec, v2.8)
+Grafiek licht standaard het model uit dat die dag het dichtst bij zat (gelijk aan kernzin); eigen keuze tot dag/onderdeel/termijn wisselt.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").
