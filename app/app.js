@@ -1,7 +1,7 @@
 /* MeteoSync – webapp (v1.8). Data alleen via textContent, geen externe scripts. */
 'use strict';
 (function () {
-  const VERSIE = '2.9'; // gelijk houden met ?v= in index.html
+  const VERSIE = '2.10'; // gelijk houden met ?v= in index.html
   // ---------- vaste gegevens ----------
   const KLEUR = {
     'ECMWF IFS': '--model-ecmwf-ifs', 'ECMWF AIFS': '--model-ecmwf-aifs', 'ICON': '--model-icon',
@@ -377,7 +377,9 @@
     const naam = dagNaam(d);
     const oudeRun = v.run < plusDag(vandaagIso(), -1) ? `run van ${fmtKort(v.run)}` : v.run < vandaagIso() ? 'run van gisteren · nieuwe na 11:00' : 'run van vannacht';
     const groot = svg('svg', { class: 'ico wi', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, PAD[weerIco(g)].map(p => svg('path', { d: p })));
-    const terug = iVd >= 0 && i !== iVd ? el('button', { type: 'button', class: 'chip', onclick: () => { st.i = iVd; toon(); } }, ico('links', 'sm'), 'Vandaag') : null;
+    // chip "Vandaag" heeft een vaste plek rechts naast ⓘ; op vandaag onzichtbaar, zodat niets verspringt (wens #2)
+    const opVandaag = !(iVd >= 0 && i !== iVd);
+    const terug = el('button', { type: 'button', class: 'chip terug' + (opVandaag ? ' verborgen' : ''), 'aria-hidden': opVandaag ? 'true' : null, tabindex: opVandaag ? '-1' : null, onclick: () => { if (iVd >= 0) { st.i = iVd; toon(); } } }, ico('links', 'sm'), 'Vandaag');
     const info = el('button', { type: 'button', class: 'infoknop', 'aria-label': 'Waarom deze verwachting?', onclick: e => waarom(e.currentTarget) }, ico('info'));
     main.append(el('section', { class: 'held3', 'aria-label': 'Onze verwachting' }, groot,
       el('p', { class: 'meta hk' }, el('span', { class: 'hkt' }, (naam ? naam + ' · ' : '') + fmtLang(d)), terug), info,

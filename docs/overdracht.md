@@ -33,6 +33,9 @@ Vergelijk: kopje "Voorspeld … van tevoren", knoppen "1 dg/2 dgn/5 dgn/10 dgn",
 ## Uitgelicht model Vergelijk (17 dec, v2.8)
 Grafiek licht standaard het model uit dat die dag het dichtst bij zat (gelijk aan kernzin); eigen keuze tot dag/onderdeel/termijn wisselt.
 
+## Wensenronde 21 dec (v2.10)
+#2 chip Vandaag vaste plek + invagen, #3 pagina niet meer zijwaarts verschuifbaar. Getest Playwright 390/360 (chip blijft op dezelfde plek tussen dagen, scrollWidth = schermbreedte, geen fouten). #3 nog bevestigen op de telefoon van Arjan.
+
 ## Omgeving
 - Repo: `ajexterkate/meteosync` (openbaar). Claude GitHub-app geïnstalleerd → Claude kan pushen (in nieuwe chat: `add_repo` met push, dan klonen).
 - Website (Pages, branch main /root): https://ajexterkate.github.io/meteosync/ (nu lege pagina "In opbouw").

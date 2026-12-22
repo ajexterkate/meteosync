@@ -1,6 +1,7 @@
 /* MeteoSync – schermen. Alleen tokens uit tokens.css. */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
 body{margin:0;background:var(--sand);color:var(--ink);font:400 16px/24px var(--font-sans)}
 a{color:var(--marine)}
 button,select{font-family:inherit}
@@ -84,7 +85,7 @@ svg.grafiek{display:block;width:100%;height:auto;overflow:visible}
 /* v1.5 – design-/UX-ronde 12 dec */
 .icoonrij button{flex-direction:column;gap:1px;min-height:48px;font:500 11px/13px var(--font-sans)}
 .held .tag{display:inline-block;margin:6px 0 0;padding:2px 8px;border-left:3px solid var(--copper-light);background:var(--heat-5);font-size:12px;line-height:16px;color:var(--surface)}
-.scrollx{overflow-x:auto;scrollbar-width:none}
+.scrollx{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .scrollx::-webkit-scrollbar{display:none}
 .scrollx.meer{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
 .dagstrip{display:flex;gap:4px;padding:0 12px 12px}
@@ -207,3 +208,9 @@ main{font-variant-numeric:tabular-nums}
 .held3 .hk{flex-wrap:nowrap;white-space:nowrap}
 .held3 .hk .chip{flex-shrink:0}
 .held3 .hkt{overflow:hidden;text-overflow:ellipsis}
+
+/* wens #2: chip Vandaag op vaste plek, vervaagt in */
+.held3 .hk .terug{margin-left:auto;animation:invaag var(--duration-base) var(--ease-out)}
+.held3 .hk .terug.verborgen{visibility:hidden;animation:none}
+@keyframes invaag{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.held3 .hk .terug{animation:none}}
