@@ -1,9 +1,17 @@
 {
- "laatste_run": "2026-12-28T20:26Z",
- "voorspellingen_toegevoegd": 8,
- "metingen_dag_nieuw": 1,
- "metingen_uur_nieuw": 1,
+ "laatste_run": "2026-12-29T00:00Z",
+ "voorspellingen_toegevoegd": 0,
+ "metingen_dag_nieuw": 0,
+ "metingen_uur_nieuw": 0,
  "meldingen": [
-  "ICON 2026-12-28: lege reeks"
+  "ECMWF IFS 2026-12-29: HTTP 400: The requested model run is not available. Model: ecmwf_ifs, run: 2026-12-29T00:00Z",
+  "ECMWF AIFS 2026-12-29: HTTP 400: The requested model run is not available. Model: ecmwf_aifs025_single, run: 2026-12-29T00:00Z",
+  "ICON 2026-12-29: HTTP 400: The requested model run is not available. Model: dwd_icon_global_native_model_level, run: 2026-12-29T00:00Z",
+  "GFS 2026-12-29: HTTP 400: The requested model run is not available. Model: ncep_gfs013, run: 2026-12-29T00:00Z",
+  "UKMO 2026-12-29: HTTP 400: The requested model run is not available. Model: ukmo_global_deterministic_10km, run: 2026-12-29T00:00Z",
+  "ARPEGE 2026-12-29: HTTP 400: The requested model run is not available. Model: meteofrance_arpege_world025, run: 2026-12-29T00:00Z",
+  "GEM 2026-12-29: HTTP 400: The requested model run is not available. Model: cmc_gem_gdps_15km, run: 2026-12-29T00:00Z",
+  "JMA 2026-12-29: HTTP 400: The requested model run is not available. Model: jma_gsm, run: 2026-12-29T00:00Z",
+  "KNMI Harmonie 2026-12-29: HTTP 400: The requested model run is not available. Model: knmi_harmonie_arome_europe, run: 2026-12-29T00:00Z"
  ]
 }
