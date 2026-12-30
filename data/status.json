@@ -1,9 +1,7 @@
 {
- "laatste_run": "2026-12-29T21:40Z",
- "voorspellingen_toegevoegd": 0,
- "metingen_dag_nieuw": 0,
- "metingen_uur_nieuw": 0,
- "meldingen": [
-  "UKMO 2026-12-29: HTTP 400: The requested model run is not available. Model: ukmo_global_deterministic_10km, run: 2026-12-29T00:00Z"
- ]
+ "laatste_run": "2026-12-30T17:22Z",
+ "voorspellingen_toegevoegd": 9,
+ "metingen_dag_nieuw": 1,
+ "metingen_uur_nieuw": 1,
+ "meldingen": []
 }
